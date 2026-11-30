@@ -1,11 +1,10 @@
 <div align="center">
-  <h1>INERTIA</h1>
-
-  **An experimental C++ 3D engine prioritizing physical interaction and immersive environments**
 
   <img src="assets/banner.svg" alt="Banner" width="100%">
 
-  <h3>A world governed by interaction</h3>
+  <h1>INERTIA</h1>
+  
+  <p>An experimental C++ 3D engine prioritizing physical interaction and immersive environments</p>
 
   <img src="https://img.shields.io/badge/Status-pre--alpha-111820?style=for-the-badge&labelColor=%23202D38" alt="Status">
   <img src="https://img.shields.io/badge/Version-v0.0-111820?style=for-the-badge&labelColor=%23202D38" alt="Version">
@@ -16,7 +15,9 @@
 
 ---
 
-  **Inertia** is an experimental 3D game engine written in **C++23**, focused physical interaction, immersive environments and minimal dependencies *(currently using **libbc**, a private repository)*.
+## Overview
+
+**Inertia** is an experimental 3D game engine written in **C++23**, focused physical interaction, immersive environments and minimal dependencies *(currently using **libbc**, a private repository)*.
 
 ## Objectives
 

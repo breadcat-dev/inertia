@@ -1,131 +1,86 @@
 #pragma once
 
-#define GLFW_INCLUDE_NONE
-
 #include <GLFW/glfw3.h>
 #include <algorithm>
-#include <vector>
+#include <glad/glad.h>
 
-#include "bc/core/exceptions.hpp"
-#include "bc/core/verification.hpp"
-#include "bc/core/casts.hpp"
-#include "bc/engine/platform/window.hpp"
-#include "bc/experimental/attributes.hpp"
 #include "bc/binary/flagwise.hpp"
-#include "bc/log/formatter.hpp"
+#include "bc/container/vector.hpp"
+#include "bc/core/attributes.hpp"
+#include "bc/core/exceptions.hpp"
+#include "bc/core/utility.hpp"
+#include "bc/engine/platform/window.hpp"
 #include "bc/log/logger.hpp"
-#include "bc/log/sink.hpp"
+#include "bc/memory/pointer.hpp"
 
 namespace bc::engine::platform
 {
-    class platform : public experimental::non_copyable, public experimental::non_movable
+    class Platform : public NonCopyable, public NonMovable
     {
     public:
-        platform() :
-            logger_{log::console_logger("Platform")}
+        explicit constexpr Platform() :
+            logger_{log::Logger::console("Platform")},
+            windows_{}
         {
-            logger_.info("Initializing platform..");
-            logger_.indent();
-
-            if(glfwInit())
-                logger_.success("Initialized GLFW.");
-            else
-                throw runtime_exception("Failed to initialize GLFW.");
-
-            logger_.unindent();
-            logger_.success("Initialized platform.");
+            if(!glfwInit())
+                throw RuntimeError("Failed to initialize GLFW");
         }
 
-        ~platform()
+        ~Platform()
         {
-            logger_.info("Shutting down platform..");
-            logger_.indent();
-
-            for(GLFWwindow* handle : handles_)
-            {
-                logger_.warning("Destroying GLFW window: <{}>..", void_cast(handle));
-                glfwDestroyWindow(handle);
-            }
+            while(!windows_.empty())
+                destroyWindow(*windows_.back());
 
             glfwTerminate();
-            logger_.success("Shutdown GLFW.");
-
-            logger_.unindent();
-            logger_.success("Shutdown platform.");
         }
 
-        window create_window(const window::create_info& info)
+        Window& createWindow(const Window::CreateInfo& info)
         {
-            logger_.info("Creating window..");
-            logger_.indent();
-
-            // ---
-
             glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
             glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
             glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-            // ---
-
-            bool decorated{binary::test_flag(info.flags, window::flag::decorated)};
-            bool resizable{binary::test_flag(info.flags, window::flag::resizable)};
-
-            glfwWindowHint(GLFW_DECORATED, decorated ? GLFW_TRUE : GLFW_FALSE);
-            glfwWindowHint(GLFW_RESIZABLE, resizable ? GLFW_TRUE : GLFW_FALSE);
-            glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-
-            logger_.debug("Decorated: <{}>.", decorated);
-            logger_.debug("Resizable: <{}>.", resizable);
+            glfwWindowHint(GLFW_DECORATED, binary::testFlag(info.flags, Window::Flag::DECORATED) ? GLFW_TRUE : GLFW_FALSE);
+            glfwWindowHint(GLFW_RESIZABLE, binary::testFlag(info.flags, Window::Flag::RESIZABLE) ? GLFW_TRUE : GLFW_FALSE);
+            glfwWindowHint(GLFW_VISIBLE, binary::testFlag(info.flags, Window::Flag::VISIBLE) ? GLFW_TRUE : GLFW_FALSE);
 
             // ---
 
-            int width = static_cast<int>(info.extent.width);
-            int height = static_cast<int>(info.extent.height);
+            int width = static_cast<int>(info.size.x);
+            int height = static_cast<int>(info.size.y);
 
-            GLFWwindow* handle = glfwCreateWindow(width, height, info.title.data(), nullptr, nullptr);
+            GLFWwindow* handle = glfwCreateWindow(width, height, info.title.data(), Null, Null);
             if(!handle)
-                throw runtime_exception("Failed to create GLFW window.");
-            logger_.debug("Created GLFW window ({}x{}): <{}>.", width, height, void_cast(handle));
+                throw RuntimeError("Failed to create window handle");
 
-            // ---
-
-            void* last{glfwGetCurrentContext()};
             glfwMakeContextCurrent(handle);
-            logger_.debug("Changed context from <{}> to <{}>.", last, void_cast(handle));
-
+            
             // ---
 
-            handles_.push_back(handle);
-            logger_.unindent();
-            logger_.success("Created window.");
-            return window{handle};
+            Window window{handle};
+            windows_.emplace_back(memory::makeUnique<Window>(bc::move(window)));
+
+            return *windows_.back();
         }
 
-        void destroy_window(window& window)
+        Void destroyWindow(Window& window)
         {
-            logger_.info("Destroying window..");
-            logger_.indent();
+            container::Vector<memory::UniquePointer<Window>>::iterator iterator = std::find_if(windows_.begin(), windows_.end(), [&window](const memory::UniquePointer<Window>& pointer){return &window == pointer.get();});
+            verify(iterator != windows_.end(), "Invalid window");
 
-            std::vector<GLFWwindow*>::iterator iterator = std::find(handles_.begin(), handles_.end(), window.handle_);
-            verify(iterator != handles_.end(), "Failed to destroy: unknown window.");
-
-            glfwDestroyWindow(*iterator);
-            logger_.debug("Destroyed GLFW window: <{}>.", void_cast(*iterator));
-            handles_.erase(iterator);
-            window.handle_ = nullptr;
-
-            logger_.unindent();
-            logger_.success("Destroyed window.");
+            glfwDestroyWindow(window.handle_);
+            window.handle_ = Null;
+            windows_.erase(iterator);
         }
 
-        void poll_events()
+        Void pollEvents()
         {
             glfwPollEvents();
         }
 
     private:
-        log::logger<log::console_sink<log::color_formatter>> logger_;
+        log::Logger logger_;
 
-        std::vector<GLFWwindow*> handles_;
+        container::Vector<memory::UniquePointer<Window>> windows_;
     };
 }

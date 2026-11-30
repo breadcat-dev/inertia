@@ -3,109 +3,102 @@
 #include <thread>
 
 #include "bc/engine/application.hpp"
+#include "bc/engine/context.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/platform/platform.hpp"
 #include "bc/engine/platform/window.hpp"
-#include "bc/experimental/attributes.hpp"
-#include "bc/log/formatter.hpp"
+#include "bc/core/attributes.hpp"
 #include "bc/log/logger.hpp"
-#include "bc/log/sink.hpp"
 #include "bc/time/timer.hpp"
-#include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
 namespace bc::engine
 {
-    class engine : public experimental::non_copyable, public experimental::non_movable
+    class Engine : public NonCopyable, public NonMovable
     {
     public:
-        struct create_info
+        struct CreateInfo
         {
-            platform::window::create_info& window_info;
-            graphics::renderer::create_info& renderer_info;
+            platform::Window::CreateInfo& windowInfo;
+            graphics::Renderer::CreateInfo& rendererInfo;
 
-            usize max_framerate;
+            Size maxFramerate;
         };
 
         // ---
 
-        explicit engine(const create_info& info) :
-            target_frametime_{time::to_nanoseconds(time::seconds{1}) / info.max_framerate},
-            logger_{log::console_logger("Engine")},
+        explicit Engine(const CreateInfo& info) :
+            targetFrametime_{time::toNanoseconds(time::Seconds{1}) / info.maxFramerate},
+            logger_{log::Logger::console("Engine")},
             platform_{},
-            window_{platform_.create_window(info.window_info)},
-            renderer_{info.renderer_info, window_.framebuffer_extent()},
+            window_{platform_.createWindow(info.windowInfo)},
+            renderer_{info.rendererInfo},
             context_{window_, renderer_}    
         {
         }
 
-        ~engine()
+        ~Engine()
         {
-            platform_.destroy_window(window_);
+            platform_.destroyWindow(window_);
         }
 
-        void run(application& application)
+        Void run(Application& application)
         {
             initialize(application);
-            logger_.debug("Running..");
 
-            while(!window_.should_close())
+            while(!window_.shouldClose())
             {
-                time::steady_duration delta_time{timer_.duration()};
+                time::SteadyDuration deltaTime{timer_.duration()};
                 timer_.reset();
 
-                update(application, delta_time);
+                update(application, deltaTime);
                 render(application);
 
-                if(time::to_nanoseconds(delta_time) < target_frametime_)
-                    std::this_thread::sleep_for(target_frametime_ - delta_time);
+                if(time::toNanoseconds(deltaTime) < targetFrametime_)
+                    std::this_thread::sleep_for(targetFrametime_ - deltaTime);
             }
 
             shutdown(application);
         }
 
     private:
-        void initialize(application& application)
+        Void initialize(Application& application)
         {
-            logger_.info("Initializing application..");
             application.initialize(context_);
-            logger_.success("Initialized application.");
-
-            window_.show();
         }
 
-        void update(application& application, time::steady_duration delta_time)
+        Void update(Application& application, time::SteadyDuration deltaTime)
         {
-            platform_.poll_events();
+            platform_.pollEvents();
+            
+            renderer_.setViewportSize(window_.framebufferSize());
 
-            application.update(context_, delta_time);
+            application.update(context_, deltaTime);
         }
 
-        void render(application& application)
+        Void render(Application& application)
         {
             renderer_.clear();
 
             application.render(context_);
 
-            window_.swap_buffers();
+            window_.swapBuffers();
         }
 
-        void shutdown(application& application)
+        Void shutdown(Application& application)
         {
-            logger_.info("Shutting down application..");
             application.shutdown(context_);
-            logger_.success("Shutdown application.");
         }  
 
-        const time::nanoseconds target_frametime_;
+        const time::Nanoseconds targetFrametime_;
 
-        log::logger<log::console_sink<log::color_formatter>> logger_;
-        time::timer timer_;
+        log::Logger logger_;
+        time::Timer timer_;
 
-        platform::platform platform_;
-        platform::window window_;
-        graphics::renderer renderer_;
+        platform::Platform platform_;
+        platform::Window& window_;
+        graphics::Renderer renderer_;
 
-        context context_;
+        Context context_;
     };
 }

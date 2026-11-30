@@ -5,6 +5,11 @@ executable("test")
         "src/main.cpp"
     ]
 
+    defines =
+    [
+        "GLFW_INCLUDE_NONE"
+    ]
+
     cflags_cc +=
     [
         "-isystem",

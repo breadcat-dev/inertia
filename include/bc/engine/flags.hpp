@@ -7,13 +7,13 @@
 
 namespace bc::engine
 {
-    template<typename T>
-    concept flag = std::same_as<T, platform::window::flag>
-                || std::same_as<T, graphics::renderer::flag>;
+    template<typename Type>
+    concept Flag = std::same_as<Type, platform::Window::Flag>
+                || std::same_as<Type, graphics::Renderer::Flag>;
 
-    template<flag T>
+    template<Flag Type>
     [[nodiscard]]
-    constexpr T operator|(T lhs, T rhs) noexcept
+    constexpr Type operator|(Type lhs, Type rhs) noexcept
     {
         return set_flag(lhs, rhs);
     }

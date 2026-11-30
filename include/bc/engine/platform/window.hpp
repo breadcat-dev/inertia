@@ -1,78 +1,106 @@
 #pragma once
 
-#define GLFW_INCLUDE_NONE
-
 #include <GLFW/glfw3.h>
-#include <string_view>
+#include <utility>
 
-#include "bc/experimental/attributes.hpp"
-#include "bc/experimental/geometry/extent.hpp"
+#include "bc/core/attributes.hpp"
+#include "bc/core/verification.hpp"
+#include "bc/math/vector.hpp"
 #include "bc/core/types.hpp"
 #include "bc/binary/bitwise.hpp"
 
 namespace bc::engine::platform
 {
-    class window : public experimental::non_copyable
+    class Window : public NonCopyable
     {
     public:
-        friend class platform;
+        friend class Platform;
 
-        enum class flag : uint32
+        enum class Flag : UInt32
         {
-            none = 0,
-            decorated = binary::bit_mask<uint32>(0),
-            resizable = binary::bit_mask<uint32>(1)
+            NONE = 0,
+            DECORATED = binary::bitmask<UInt32>(0),
+            RESIZABLE = binary::bitmask<UInt32>(1),
+            VISIBLE = binary::bitmask<UInt32>(2)
         };
 
-        struct create_info
+        struct CreateInfo
         {
-            std::string_view title;
-            experimental::geometry::extent2d extent;
-            flag flags;
+            StringView title;
+            math::Vector2f size;
+            Flag flags;
         };
 
         // ---
 
-        void show() const noexcept
+        Window(Window&& other) noexcept :
+            handle_{std::exchange(other.handle_, Null)}
         {
+        }
+
+        Window& operator=(Window&& other) noexcept
+        {
+            if(this == &other)
+                return *this;
+
+            if(handle_)
+                glfwDestroyWindow(handle_);
+            
+            handle_ = std::exchange(other.handle_, Null);
+
+            return *this;
+        }
+
+        Void swapBuffers() noexcept
+        {
+            glfwSwapBuffers(handle_);
+        }
+
+        Void show() const noexcept
+        {
+            verify(handle_, "Invalid handle");
+
             glfwShowWindow(handle_);
         }
 
-        void hide() const noexcept
+        Void hide() const noexcept
         {
+            verify(handle_, "Invalid handle");
+
             glfwHideWindow(handle_);
         }
 
-        bool should_close() const noexcept
+        Boolean shouldClose() const noexcept
         {
+            verify(handle_, "Invalid handle");
+
             return glfwWindowShouldClose(handle_);
         }
 
-        void close() const noexcept
+        Void requestClose() const noexcept
         {
-            glfwSetWindowShouldClose(handle_, 1);
+            verify(handle_, "Invalid handle");
+
+            glfwSetWindowShouldClose(handle_, GLFW_TRUE);
         }
 
-        experimental::geometry::extent2d framebuffer_extent() const noexcept
+        math::Vector2f framebufferSize() const noexcept
         {
             int width;
             int height;
 
             glfwGetFramebufferSize(handle_, &width, &height);
 
-            return {static_cast<uint32>(width), static_cast<uint32>(height)};
-        }
-
-        void swap_buffers() noexcept
-        {
-            glfwSwapBuffers(handle_);
+            return {static_cast<Float32>(width), static_cast<Float32>(height)};
         }
 
     private:
-        constexpr explicit window(GLFWwindow* handle) :
+        explicit constexpr Window(GLFWwindow* handle) :
             handle_{handle}
         {
         }
+
+        // ---
 
         GLFWwindow* handle_;
     };

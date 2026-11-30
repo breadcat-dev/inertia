@@ -5,9 +5,9 @@
 
 namespace bc::engine
 {
-    struct context
+    struct Context
     {
-        platform::window& window;
-        graphics::renderer& renderer;
+        platform::Window& window;
+        graphics::Renderer& renderer;
     };
 }

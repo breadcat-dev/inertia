@@ -1,17 +1,19 @@
 #pragma once
 
+#include "bc/core/attributes.hpp"
 #include "bc/engine/context.hpp"
+#include "bc/time/types.hpp"
 
 namespace bc::engine
 {
-    class application
+    class Application : public NonCopyable, public NonMovable
     {
     public:
-        virtual ~application() = default;
+        virtual ~Application() = default;
 
-        virtual void initialize(const context& context) = 0;
-        virtual void update(const context& context, time::steady_duration delta_time) = 0;
-        virtual void render(const context& context) = 0;
-        virtual void shutdown(const context& context) = 0;
+        virtual Void initialize(const Context& context) = 0;
+        virtual Void update(const Context& context, time::SteadyDuration deltaTime) = 0;
+        virtual Void render(const Context& context) = 0;
+        virtual Void shutdown(const Context& context) = 0;
     };
 }
