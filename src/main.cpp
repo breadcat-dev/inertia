@@ -26,7 +26,7 @@ int main()
 
     engine::platform::Input::CreateInfo inputInfo
     {
-        .cursorMode = bc::engine::platform::Input::CursorMode::NORMAL
+        .cursorMode = engine::platform::Input::CursorMode::NORMAL
     };
 
     engine::graphics::Renderer::CreateInfo rendererInfo
@@ -39,7 +39,7 @@ int main()
         .windowInfo = windowInfo,
         .inputInfo = inputInfo,
         .rendererInfo = rendererInfo,
-        
+
         .maxFramerate = 144
     };
 

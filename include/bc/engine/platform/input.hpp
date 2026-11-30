@@ -1,6 +1,7 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+#include <print>
 #include <utility>
 
 #include "bc/core/attributes.hpp"
@@ -170,7 +171,7 @@ namespace bc::engine::platform
         
             for(Size i = 0; i < currentMouseButtons_.size(); ++i)
                 currentMouseButtons_[i] = glfwGetMouseButton(handle_, static_cast<int>(i)) == GLFW_PRESS;
-          
+            
             Float64 mousePositionX{};                
             Float64 mousePositionY{};
             glfwGetCursorPos(handle_, &mousePositionX, &mousePositionY);
@@ -196,8 +197,8 @@ namespace bc::engine::platform
         State mouseButton(const MouseButton key) const noexcept
         {
             const Size index = static_cast<Size>(key);
-            const Boolean current = currentKeys_[index];
-            const Boolean previous = previousKeys_[index];
+            const Boolean current = currentMouseButtons_[index];
+            const Boolean previous = previousMouseButtons_[index];
 
             if(current && !previous)
                 return State::PRESSED;
