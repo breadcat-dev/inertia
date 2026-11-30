@@ -1,15 +1,25 @@
 #pragma once
 
 #include <queue>
+#include <vector>
 
+#include "bc/container/vector.hpp"
+#include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
+#include "bc/log/logger.hpp"
 #include "bc/time/types.hpp"
+#include "bc/time/utility.hpp"
 
 namespace bc::test
 {
     class Test : public engine::Application
     {
     public:
+        explicit constexpr Test() :
+            logger_{log::Logger::console("Test")}
+        {
+        }
+
         Void initialize(const engine::Context& context) override
         {
             context.renderer.setClearColor({1.0f, 0.0f, 0.0f, 1.0f});
@@ -19,13 +29,10 @@ namespace bc::test
 
         Void update(const engine::Context& context, time::SteadyDuration deltaTime) override
         {
-            /*(Void)context;
+            (Void)context;
 
-            if(frametimes_.size() > 1000)
-                frametimes_.pop();
-            frametimes_.push(delta_time);
-
-            logger_.debug("Updated Kitsu");*/
+            if(frametimes_.size() < 1000)
+                frametimes_.push_back(time::toNanoseconds(deltaTime));
         }
 
         Void render(const engine::Context& context) override
@@ -37,24 +44,19 @@ namespace bc::test
         {
             (Void)context;
 
-            /*time::nanoseconds total{};
-            usize count{};
-            while(!frametimes_.empty())
-            {
-                total += frametimes_.front();
-                ++count;
-                frametimes_.pop();
-            }
 
-            time::nanoseconds average_frametime = total / count;
-            usize average_framerate = time::to_count(time::to_nanoseconds(time::seconds{1})) / time::to_count(average_frametime);
-            logger_.debug("Average FPS: <{}>.", average_framerate);
+            Size averageFrametime{};
+            for(time::Nanoseconds frametime : frametimes_)
+                averageFrametime += time::toCount(frametime);
+            averageFrametime /= frametimes_.size();
 
-            logger_.debug("Shutdown Kitsu.");
-            logger_.unindent();*/
+            Size averageFramerate = time::toCount(time::toNanoseconds(time::Seconds{1})) / averageFrametime;
+            logger_.debug("Average FPS: <{}>.", averageFramerate);
         }
 
     private:
-        std::queue<time::Nanoseconds> frametimes_;
+        log::Logger logger_;
+
+        container::Vector<time::Nanoseconds> frametimes_;
     };
 }
