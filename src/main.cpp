@@ -44,7 +44,7 @@ int main()
     };
 
     try
-    {
+    { // test shader compilation
         engine::Engine engine{engineInfo};
         test::Test game{};
 
@@ -53,7 +53,7 @@ int main()
     catch(const std::exception& exception)
     {
         logger.separator(log::Level::ERROR);
-        logger.error("A fatal error occured: {}", exception.what());
+        logger.error("An error has occured: {}", exception.what());
         logger.separator(log::Level::ERROR);
     }
 

@@ -24,5 +24,6 @@ cflags_cc =
     "-Wnon-virtual-dtor",
     
     "-std=c++23",
-    "-O1"
+    "-O0",
+    "-g"
 ]

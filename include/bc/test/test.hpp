@@ -4,9 +4,10 @@
 #include "bc/container/vector.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
+#include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/shader/shader_source.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/log/logger.hpp"
-#include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
@@ -30,23 +31,18 @@ namespace bc::test
         Void initialize(const engine::Context& context) override
         {
             context.renderer.setClearColor({1.0f, 0.0f, 0.0f, 1.0f});
-        
+
+            engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
+            engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
+            engine::graphics::Shader shader{vertex, fragment};
+            
             context.window.show();
         }
 
         Void update(const engine::Context& context, time::SteadyDuration deltaTime) override
         {
-            (Void)context;
-
-            constexpr engine::platform::Input::State DOWN{engine::platform::Input::State::DOWN};
-
-            if(context.input.key(engine::platform::Input::Key::ESCAPE) == DOWN)
+            if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
-
-            if(context.input.mouseButton(engine::platform::Input::MouseButton::LEFT) == DOWN)
-                logger_.success("Left click");
-            if(context.input.mouseButton(engine::platform::Input::MouseButton::RIGHT) == DOWN)
-                logger_.success("Right click");
 
             /*math::Vector2f mousePosition{context.input.mousePosition()};
             logger_.debug("Mouse position: ({}, {})", mousePosition.x, mousePosition.y);
@@ -60,13 +56,10 @@ namespace bc::test
 
         Void render(const engine::Context& context) override
         {
-            (Void)context;
         }
 
         Void shutdown(const engine::Context& context) override
         {
-            (Void)context;
-
             Size averageFrametime{};
             for(time::Nanoseconds frametime : frametimes_)
                 averageFrametime += time::toCount(frametime);
