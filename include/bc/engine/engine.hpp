@@ -67,7 +67,7 @@ namespace bc::engine
     private:
         Void initialize(Application& application)
         {
-            application.initialize(context_);
+            application.onInitialize(context_);
         }
 
         Void update(Application& application, time::SteadyDuration deltaTime)
@@ -77,21 +77,21 @@ namespace bc::engine
 
             renderer_.setViewportSize(window_.framebufferSize());
 
-            application.update(context_, deltaTime);
+            application.onUpdate(context_, deltaTime);
         }
 
         Void render(Application& application)
         {
             renderer_.clear();
 
-            application.render(context_);
+            application.onRender(context_);
 
             window_.swapBuffers();
         }
 
         Void shutdown(Application& application)
         {
-            application.shutdown(context_);
+            application.onShutdown(context_);
         }  
 
         const time::Nanoseconds targetFrametime_;

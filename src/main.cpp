@@ -44,7 +44,7 @@ int main()
     };
 
     try
-    { // test shader compilation
+    {
         engine::Engine engine{engineInfo};
         test::Test game{};
 

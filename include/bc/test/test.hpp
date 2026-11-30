@@ -50,7 +50,7 @@ namespace bc::test
         {
         }
 
-        Void initialize(const engine::Context& context) override
+        Void onInitialize(const engine::Context& context) override
         {
             context.renderer.setClearColor({0.1f, 0.1f, 0.1f, 1.0f});
 
@@ -64,7 +64,7 @@ namespace bc::test
             context.window.show();
         }
 
-        Void update(const engine::Context& context, time::SteadyDuration deltaTime) override
+        Void onUpdate(const engine::Context& context, time::SteadyDuration deltaTime) override
         {
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
@@ -79,7 +79,7 @@ namespace bc::test
                 frametimes_.push_back(time::toNanoseconds(deltaTime));
         }
 
-        Void render(const engine::Context& context) override
+        Void onRender(const engine::Context& context) override
         {
             shader_->use();
             array_->bind();
@@ -87,7 +87,7 @@ namespace bc::test
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
 
-        Void shutdown(const engine::Context& context) override
+        Void onShutdown(const engine::Context& context) override
         {
             shader_.reset();
             buffer_.reset();
