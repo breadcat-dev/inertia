@@ -2,22 +2,44 @@
 
 #include "bc/container/array.hpp"
 #include "bc/container/vector.hpp"
+#include "bc/container/view.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
+#include "bc/engine/graphics/buffer/vertex_buffer.hpp"
+#include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/graphics/shader/shader_source.hpp"
+#include "bc/engine/graphics/vertex/vertex.hpp"
+#include "bc/engine/graphics/vertex/vertex_array.hpp"
+#include "bc/engine/graphics/vertex/vertex_layout.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/log/logger.hpp"
+#include "bc/memory/pointer.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
+#include <GL/gl.h>
 
 namespace bc::test
 {
-    constexpr container::Array<Float32, 9> vertices
+    inline container::Array<engine::graphics::Vertex, 9> vertices
     {
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f
+        engine::graphics::Vertex
+        {
+            .position = {-0.5f, -0.5f, 0.0f},
+            .uv = {}
+        },
+
+        engine::graphics::Vertex
+        {
+            .position = {0.5f, -0.5f, 0.0f},
+            .uv = {}
+        },
+
+        engine::graphics::Vertex
+        {
+            .position = {0.0f, 0.5f, 0.0f},
+            .uv = {}
+        }
     };
 
     class Test : public engine::Application
@@ -30,12 +52,15 @@ namespace bc::test
 
         Void initialize(const engine::Context& context) override
         {
-            context.renderer.setClearColor({1.0f, 0.0f, 0.0f, 1.0f});
+            context.renderer.setClearColor({0.1f, 0.1f, 0.1f, 1.0f});
 
             engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
             engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
-            engine::graphics::Shader shader{vertex, fragment};
-            
+            shader_ = memory::makeUnique<engine::graphics::Shader>(vertex, fragment);
+
+            buffer_ = memory::makeUnique<engine::graphics::VertexBuffer>(container::View<engine::graphics::Vertex>{vertices.data(), vertices.size()});
+            array_ = memory::makeUnique<engine::graphics::VertexArray>(engine::graphics::VertexLayout::vertex());
+
             context.window.show();
         }
 
@@ -56,10 +81,18 @@ namespace bc::test
 
         Void render(const engine::Context& context) override
         {
+            shader_->use();
+            array_->bind();
+
+            glDrawArrays(GL_TRIANGLES, 0, 3);
         }
 
         Void shutdown(const engine::Context& context) override
         {
+            shader_.reset();
+            buffer_.reset();
+            array_.reset();
+
             Size averageFrametime{};
             for(time::Nanoseconds frametime : frametimes_)
                 averageFrametime += time::toCount(frametime);
@@ -73,5 +106,8 @@ namespace bc::test
         log::Logger logger_;
 
         container::Vector<time::Nanoseconds> frametimes_;
+        memory::UniquePointer<engine::graphics::Shader> shader_{};
+        memory::UniquePointer<engine::graphics::VertexBuffer> buffer_{};
+        memory::UniquePointer<engine::graphics::VertexArray> array_{};
     };
 }

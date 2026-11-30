@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bc/container/buffer.hpp"
+#include "bc/core/attributes.hpp"
 #include "bc/core/exceptions.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/graphics/shader/shader_source.hpp"
@@ -8,7 +9,7 @@
 
 namespace bc::engine::graphics
 {
-    class Shader
+    class Shader : public NonCopyable, public NonMovable
     {
     public:
         explicit Shader(const ShaderSource& vertexSource, const ShaderSource& fragmentSource)
@@ -33,7 +34,7 @@ namespace bc::engine::graphics
                 glGetProgramInfoLog(handle_, 512, Null, buffer.view().data());
                 
                 StringView log{buffer.view().data(), buffer.view().size()};
-                throw RuntimeError("Failed to link shaders: {}", log);
+                throw RuntimeError("Failed to link shaders:\n{}", log);
             }
 
             glDeleteShader(vertex);
@@ -61,7 +62,7 @@ namespace bc::engine::graphics
                 glGetShaderInfoLog(handle, 512, Null, buffer.view().data());
                 
                 StringView log{buffer.view().data(), buffer.view().size()};
-                throw RuntimeError("Failed to compiled shader: {}", log);
+                throw RuntimeError("Failed to compile shader:\n{}", log);
             }
         }
 

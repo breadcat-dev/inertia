@@ -1,12 +1,13 @@
 #pragma once
 
+#include "bc/core/attributes.hpp"
 #include "glad/glad.h"
 #include "bc/container/view.hpp"
 #include "bc/engine/graphics/vertex/vertex.hpp"
 
 namespace bc::engine::graphics
 {
-    class VertexBuffer
+    class VertexBuffer : public NonCopyable, public NonMovable
     {
     public:
         explicit VertexBuffer(const container::View<Vertex> data)
@@ -19,8 +20,12 @@ namespace bc::engine::graphics
 
         ~VertexBuffer()
         {
-            if(handle_ != 0)
-                glDeleteBuffers(1, &handle_);
+            glDeleteBuffers(1, &handle_);
+        }
+
+        Void bind() const noexcept
+        {
+            glBindBuffer(GL_ARRAY_BUFFER, handle_);
         }
 
     private:
