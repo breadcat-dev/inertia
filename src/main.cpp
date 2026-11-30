@@ -1,5 +1,6 @@
 #include <cstdlib>
 
+#include "bc/engine/platform/input.hpp"
 #include "bc/engine/platform/window.hpp"
 #include "bc/log/level.hpp"
 #include "bc/log/logger.hpp"
@@ -23,6 +24,11 @@ int main()
         .flags = engine::platform::Window::Flag::NONE
     };
 
+    engine::platform::Input::CreateInfo inputInfo
+    {
+        .cursorMode = bc::engine::platform::Input::CursorMode::NORMAL
+    };
+
     engine::graphics::Renderer::CreateInfo rendererInfo
     {
         .flags = engine::graphics::Renderer::Flag::VSYNC
@@ -31,7 +37,9 @@ int main()
     engine::Engine::CreateInfo engineInfo
     {
         .windowInfo = windowInfo,
+        .inputInfo = inputInfo,
         .rendererInfo = rendererInfo,
+        
         .maxFramerate = 144
     };
 

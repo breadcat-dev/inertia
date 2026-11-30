@@ -5,6 +5,7 @@
 #include "bc/engine/application.hpp"
 #include "bc/engine/context.hpp"
 #include "bc/engine/graphics/renderer.hpp"
+#include "bc/engine/platform/input.hpp"
 #include "bc/engine/platform/platform.hpp"
 #include "bc/engine/platform/window.hpp"
 #include "bc/core/attributes.hpp"
@@ -20,6 +21,7 @@ namespace bc::engine
         struct CreateInfo
         {
             platform::Window::CreateInfo& windowInfo;
+            platform::Input::CreateInfo& inputInfo;
             graphics::Renderer::CreateInfo& rendererInfo;
 
             Size maxFramerate;
@@ -32,8 +34,9 @@ namespace bc::engine
             logger_{log::Logger::console("Engine")},
             platform_{},
             window_{platform_.createWindow(info.windowInfo)},
+            input_{platform_.createInput(info.inputInfo, window_)},
             renderer_{info.rendererInfo},
-            context_{window_, renderer_}    
+            context_{window_, input_, renderer_}    
         {
         }
 
@@ -70,7 +73,8 @@ namespace bc::engine
         Void update(Application& application, time::SteadyDuration deltaTime)
         {
             platform_.pollEvents();
-            
+            input_.update();
+
             renderer_.setViewportSize(window_.framebufferSize());
 
             application.update(context_, deltaTime);
@@ -97,6 +101,7 @@ namespace bc::engine
 
         platform::Platform platform_;
         platform::Window& window_;
+        platform::Input& input_;
         graphics::Renderer renderer_;
 
         Context context_;

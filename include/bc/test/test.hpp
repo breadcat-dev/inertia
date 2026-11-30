@@ -1,12 +1,11 @@
 #pragma once
 
-#include <queue>
-#include <vector>
-
 #include "bc/container/vector.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
+#include "bc/engine/platform/input.hpp"
 #include "bc/log/logger.hpp"
+#include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
@@ -30,6 +29,15 @@ namespace bc::test
         Void update(const engine::Context& context, time::SteadyDuration deltaTime) override
         {
             (Void)context;
+
+            if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
+                context.window.requestClose();
+
+            math::Vector2f mousePosition{context.input.mousePosition()};
+            logger_.debug("Mouse position: ({}, {})", mousePosition.x, mousePosition.y);
+
+            math::Vector2f mouseDelta{context.input.mouseDelta()};
+            logger_.debug("Mouse delta: ({}, {})", mouseDelta.x, mouseDelta.y);
 
             if(frametimes_.size() < 1000)
                 frametimes_.push_back(time::toNanoseconds(deltaTime));

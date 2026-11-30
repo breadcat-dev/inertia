@@ -9,6 +9,7 @@
 #include "bc/core/attributes.hpp"
 #include "bc/core/exceptions.hpp"
 #include "bc/core/utility.hpp"
+#include "bc/engine/platform/input.hpp"
 #include "bc/engine/platform/window.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/memory/pointer.hpp"
@@ -28,6 +29,9 @@ namespace bc::engine::platform
 
         ~Platform()
         {
+            while(!inputs_.empty())
+                destroyInput(*inputs_.back());
+
             while(!windows_.empty())
                 destroyWindow(*windows_.back());
 
@@ -78,9 +82,32 @@ namespace bc::engine::platform
             glfwPollEvents();
         }
 
+        Input& createInput(const Input::CreateInfo& info, Window& window)
+        {
+            container::Vector<memory::UniquePointer<Window>>::iterator iterator = std::find_if(windows_.begin(), windows_.end(), [&window](const memory::UniquePointer<Window>& pointer){return &window == pointer.get();});
+            verify(iterator != windows_.end(), "Invalid window");
+
+            glfwSetInputMode(window.handle_, GLFW_CURSOR, static_cast<int>(info.cursorMode));
+
+            Input input{window.handle_};
+            inputs_.emplace_back(memory::makeUnique<Input>(bc::move(input)));
+
+            return *inputs_.back();
+        }
+
+        Void destroyInput(Input& input)
+        {
+            container::Vector<memory::UniquePointer<Input>>::iterator iterator = std::find_if(inputs_.begin(), inputs_.end(), [&input](const memory::UniquePointer<Input>& pointer){return &input == pointer.get();});
+            verify(iterator != inputs_.end(), "Invalid input");
+
+            input.handle_ = Null;
+            inputs_.erase(iterator);
+        }
+
     private:
         log::Logger logger_;
 
         container::Vector<memory::UniquePointer<Window>> windows_;
+        container::Vector<memory::UniquePointer<Input>> inputs_;
     };
 }

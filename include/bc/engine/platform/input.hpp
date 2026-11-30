@@ -1,133 +1,240 @@
 #pragma once
 
-#define GLFW_INCLUDE_NONE
-
 #include <GLFW/glfw3.h>
+#include <utility>
 
-#include "bc/experimental/attributes.hpp"
+#include "bc/core/attributes.hpp"
 #include "bc/core/types.hpp"
+#include "bc/container/array.hpp"
+#include "bc/math/vector.hpp"
 
 namespace bc::engine::platform
 {
-    class input : public experimental::non_copyable
+    class Input : public NonCopyable
     {
     public:
-        friend class platform;
+        friend class Platform;
 
-        enum class flag : uint32
+        enum class CursorMode : int
         {
-            none = 0
-            //decorated = binary::bit_mask<uint32>(0),
+            NORMAL = GLFW_CURSOR_NORMAL,
+            DISABLED = GLFW_CURSOR_DISABLED,
+            HIDDEN = GLFW_CURSOR_HIDDEN,
+            CAPTURED = GLFW_CURSOR_CAPTURED,
         };
 
-        struct create_info
+        struct CreateInfo
         {
-            flag flags;
+            CursorMode cursorMode;
         };
 
-        enum class key : int
+        enum class Key : int
         {
-            one = GLFW_KEY_1,
-            two = GLFW_KEY_2,
-            three = GLFW_KEY_3,
-            four = GLFW_KEY_4,
-            five = GLFW_KEY_5,
-            six = GLFW_KEY_6,
-            seven = GLFW_KEY_7,
-            eight = GLFW_KEY_8,
-            nine = GLFW_KEY_9,
-            zero = GLFW_KEY_0,
+            ONE = GLFW_KEY_1,
+            TWO = GLFW_KEY_2,
+            THREE = GLFW_KEY_3,
+            FOUR = GLFW_KEY_4,
+            FIVE = GLFW_KEY_5,
+            SIX = GLFW_KEY_6,
+            SEVEN = GLFW_KEY_7,
+            EIGHT = GLFW_KEY_8,
+            NINE = GLFW_KEY_9,
+            ZERO = GLFW_KEY_0,
 
-            q = GLFW_KEY_Q,
-            w = GLFW_KEY_W,
-            e = GLFW_KEY_E,
-            r = GLFW_KEY_R,
-            t = GLFW_KEY_T,
-            y = GLFW_KEY_Y,
-            u = GLFW_KEY_U,
-            i = GLFW_KEY_I,
-            o = GLFW_KEY_O,
-            p = GLFW_KEY_P,
+            Q = GLFW_KEY_Q,
+            W = GLFW_KEY_W,
+            E = GLFW_KEY_E,
+            R = GLFW_KEY_R,
+            T = GLFW_KEY_T,
+            Y = GLFW_KEY_Y,
+            U = GLFW_KEY_U,
+            I = GLFW_KEY_I,
+            O = GLFW_KEY_O,
+            P = GLFW_KEY_P,
 
-            a = GLFW_KEY_A,
-            s = GLFW_KEY_S,
-            d = GLFW_KEY_D,
-            f = GLFW_KEY_F,
-            g = GLFW_KEY_G,
-            h = GLFW_KEY_H,
-            j = GLFW_KEY_J,
-            k = GLFW_KEY_K,
-            l = GLFW_KEY_L,
+            A = GLFW_KEY_A,
+            S = GLFW_KEY_S,
+            D = GLFW_KEY_D,
+            F = GLFW_KEY_F,
+            G = GLFW_KEY_G,
+            H = GLFW_KEY_H,
+            J = GLFW_KEY_J,
+            K = GLFW_KEY_K,
+            L = GLFW_KEY_L,
 
-            z = GLFW_KEY_Z,
-            x = GLFW_KEY_X,
-            c = GLFW_KEY_C,
-            v = GLFW_KEY_V,
-            b = GLFW_KEY_B,
-            n = GLFW_KEY_N,
-            m = GLFW_KEY_M,
+            Z = GLFW_KEY_Z,
+            X = GLFW_KEY_X,
+            C = GLFW_KEY_C,
+            V = GLFW_KEY_V,
+            B = GLFW_KEY_B,
+            N = GLFW_KEY_N,
+            M = GLFW_KEY_M,
 
-            grave_accent = GLFW_KEY_GRAVE_ACCENT,
-            minus = GLFW_KEY_MINUS,
-            equal = GLFW_KEY_EQUAL,
-            left_bracket = GLFW_KEY_LEFT_BRACKET,
-            right_bracket = GLFW_KEY_RIGHT_BRACKET,
-            semicolon = GLFW_KEY_SEMICOLON,
-            apostrophe = GLFW_KEY_APOSTROPHE,
-            backslash = GLFW_KEY_BACKSLASH,
-            comma = GLFW_KEY_COMMA,
-            period = GLFW_KEY_PERIOD,
-            slash = GLFW_KEY_SLASH,
+            GRAVE_ACCENT = GLFW_KEY_GRAVE_ACCENT,
+            MINUS = GLFW_KEY_MINUS,
+            EQUAL = GLFW_KEY_EQUAL,
+            LEFT_BRACKET = GLFW_KEY_LEFT_BRACKET,
+            RIGHT_BRACKET = GLFW_KEY_RIGHT_BRACKET,
+            SEMICOLON = GLFW_KEY_SEMICOLON,
+            APOSTROPHE = GLFW_KEY_APOSTROPHE,
+            BACKSLASH = GLFW_KEY_BACKSLASH,
+            COMMA = GLFW_KEY_COMMA,
+            PERIOD = GLFW_KEY_PERIOD,
+            SLASH = GLFW_KEY_SLASH,
 
-            space = GLFW_KEY_SPACE,
-            up = GLFW_KEY_UP,
-            left = GLFW_KEY_LEFT,
-            down = GLFW_KEY_DOWN,
-            right = GLFW_KEY_RIGHT,
+            SPACE = GLFW_KEY_SPACE,
+            UP = GLFW_KEY_UP,
+            LEFT = GLFW_KEY_LEFT,
+            DOWN = GLFW_KEY_DOWN,
+            RIGHT = GLFW_KEY_RIGHT,
 
-            escape = GLFW_KEY_ESCAPE,
-            tab = GLFW_KEY_TAB,
-            caps_lock = GLFW_KEY_CAPS_LOCK,
-            left_shift = GLFW_KEY_LEFT_SHIFT,
-            left_alt = GLFW_KEY_LEFT_ALT,
-            left_control = GLFW_KEY_LEFT_CONTROL,
+            ESCAPE = GLFW_KEY_ESCAPE,
+            TAB = GLFW_KEY_TAB,
+            CAPS_LOCK = GLFW_KEY_CAPS_LOCK,
+            LEFT_SHIFT = GLFW_KEY_LEFT_SHIFT,
+            LEFT_ALT = GLFW_KEY_LEFT_ALT,
+            LEFT_CONTROL = GLFW_KEY_LEFT_CONTROL,
 
-            backspace = GLFW_KEY_BACKSPACE,
-            enter = GLFW_KEY_ENTER,
-            right_shift = GLFW_KEY_RIGHT_SHIFT,
-            right_alt = GLFW_KEY_RIGHT_ALT,
-            right_control = GLFW_KEY_RIGHT_CONTROL,
+            BACKSPACE = GLFW_KEY_BACKSPACE,
+            ENTER = GLFW_KEY_ENTER,
+            RIGHT_SHIFT = GLFW_KEY_RIGHT_SHIFT,
+            RIGHT_ALT = GLFW_KEY_RIGHT_ALT,
+            RIGHT_CONTROL = GLFW_KEY_RIGHT_CONTROL,
 
-            unknown = GLFW_KEY_UNKNOWN,
+            UNKNOWN = GLFW_KEY_UNKNOWN
+        };
+
+        enum class MouseButton : int
+        {
+            LEFT = GLFW_MOUSE_BUTTON_LEFT,
+            MIDDLE = GLFW_MOUSE_BUTTON_MIDDLE,
+            RIGHT = GLFW_MOUSE_BUTTON_RIGHT,
+
+            ONE = GLFW_MOUSE_BUTTON_1,
+            TWO = GLFW_MOUSE_BUTTON_2,
+            THREE = GLFW_MOUSE_BUTTON_3,
+            FOUR = GLFW_MOUSE_BUTTON_4,
+            FIVE = GLFW_MOUSE_BUTTON_5,
+            SIX = GLFW_MOUSE_BUTTON_6,
+            SEVEN = GLFW_MOUSE_BUTTON_7,
+            EIGHT = GLFW_MOUSE_BUTTON_8,
+        };
+
+        enum class State
+        {
+            UP,
+            DOWN,
+            PRESSED,
+            RELEASED
         };
 
         // ---
 
+        Input(Input&& other) noexcept :
+            handle_{std::exchange(other.handle_, Null)},
+            currentKeys_{std::exchange(other.currentKeys_, {})},
+            previousKeys_{std::exchange(other.previousKeys_, {})},
+            currentMouseButtons_{std::exchange(other.currentMouseButtons_, {})},
+            previousMouseButtons_{std::exchange(other.previousMouseButtons_, {})},
+            currentMousePosition_{std::exchange(other.currentMousePosition_, {})},
+            previousMousePosition_{std::exchange(other.previousMousePosition_, {})}
+        {
+        }
+
+        Input& operator=(Input&& other) noexcept
+        {
+            if(this == &other)
+                return *this;
+            
+            handle_ = std::exchange(other.handle_, Null);
+            currentKeys_ = std::exchange(other.currentKeys_, {});
+            previousKeys_ = std::exchange(other.previousKeys_, {});
+            currentMouseButtons_ = std::exchange(other.currentMouseButtons_, {});
+            previousMouseButtons_ = std::exchange(other.previousMouseButtons_, {});
+            currentMousePosition_ = std::exchange(other.currentMousePosition_, {});
+            previousMousePosition_ = std::exchange(other.previousMousePosition_, {});
+
+            return *this;
+        }
+
+        Void update()
+        {
+            verify(handle_, "Invalid handle");
+
+            previousKeys_ = currentKeys_;
+            previousMouseButtons_ = currentMouseButtons_;
+            previousMousePosition_ = currentMousePosition_;
+
+            for(Size i = 0; i < currentKeys_.size(); ++i)
+                currentKeys_[i] = glfwGetKey(handle_, static_cast<int>(i)) == GLFW_PRESS;
         
+            for(Size i = 0; i < currentMouseButtons_.size(); ++i)
+                currentMouseButtons_[i] = glfwGetMouseButton(handle_, static_cast<int>(i)) == GLFW_PRESS;
+          
+            Float64 mousePositionX{};                
+            Float64 mousePositionY{};
+            glfwGetCursorPos(handle_, &mousePositionX, &mousePositionY);
+            
+            currentMousePosition_ = {static_cast<Float32>(mousePositionX), static_cast<Float32>(mousePositionY)};
+        }
+
+        State key(const Key key) const noexcept
+        {
+            const Size index = static_cast<Size>(key);
+            const Boolean current = currentKeys_[index];
+            const Boolean previous = previousKeys_[index];
+
+            if(current && !previous)
+                return State::PRESSED;
+            
+            if(!current && previous)
+                return State::RELEASED;
+
+            return current ? State::DOWN : State::UP;
+        }
+
+        State mouseButton(const MouseButton key) const noexcept
+        {
+            const Size index = static_cast<Size>(key);
+            const Boolean current = currentKeys_[index];
+            const Boolean previous = previousKeys_[index];
+
+            if(current && !previous)
+                return State::PRESSED;
+            
+            if(!current && previous)
+                return State::RELEASED;
+
+            return current ? State::DOWN : State::UP;
+        }
+
+        math::Vector2f mousePosition() const noexcept
+        {
+            return currentMousePosition_;
+        }
+
+        math::Vector2f mouseDelta() const noexcept
+        {
+            return {previousMousePosition_.x - currentMousePosition_.x, previousMousePosition_.y - currentMousePosition_.y};
+        }
 
     private:
-        constexpr explicit input(GLFWwindow* handle) :
+        constexpr explicit Input(GLFWwindow* handle) :
             handle_{handle}
         {
         }
 
-        Void key_callback(GLFWwindow* window, int key, int, int action, int)
-        {
-            if(action == GLFW_REPEAT)
-                return;
-
-            if(key < 0 || key > GLFW_KEY_LAST)
-                return;
-
-            input* current{static_cast<input*>(glfwGetWindowUserPointer(window))};
-            //current
-        }
-
-        Void mouse_callback(GLFWwindow* window, float64 x, float64 y)
-        {
-
-        }
+        // ---
 
         GLFWwindow* handle_;
+
+        container::Array<Boolean, static_cast<Size>(GLFW_KEY_LAST) + 1> currentKeys_;
+        container::Array<Boolean, static_cast<Size>(GLFW_KEY_LAST) + 1> previousKeys_;
+
+        container::Array<Boolean, static_cast<Size>(GLFW_MOUSE_BUTTON_LAST) + 1> currentMouseButtons_;
+        container::Array<Boolean, static_cast<Size>(GLFW_MOUSE_BUTTON_LAST) + 1> previousMouseButtons_;
+
+        math::Vector2f currentMousePosition_;
+        math::Vector2f previousMousePosition_;
     };
 }

@@ -84,7 +84,7 @@ namespace bc::engine::platform
             glfwSetWindowShouldClose(handle_, GLFW_TRUE);
         }
 
-        math::Vector2f framebufferSize() const noexcept
+        math::Vector2f framebufferSize() noexcept
         {
             int width;
             int height;
