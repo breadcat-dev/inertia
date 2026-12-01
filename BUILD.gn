@@ -25,6 +25,6 @@ executable("test")
     [
         "glfw",
         "glad",
-        "tinyobjloader"
+        "assimp"
     ]
 }

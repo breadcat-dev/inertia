@@ -1,6 +1,4 @@
-mtllib base.mtl
-# Blender 4.3.2
-# www.blender.org
+mtllib mesh.mtl
 o output
 v 0.009044 0.030612 -0.134704
 v 0.009041 0.030567 -0.134421

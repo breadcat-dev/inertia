@@ -9,9 +9,9 @@ namespace bc::engine::graphics
     class Material
     {
     public:
-        explicit constexpr Material(container::SlotMap<Shader>::Handle shaderHandle, experimental::Color baseColor) noexcept :
+        explicit constexpr Material(container::SlotMap<Shader>::Handle shaderHandle, experimental::Color diffuse) noexcept :
             shaderHandle_{shaderHandle},
-            baseColor_{baseColor}
+            diffuse_{diffuse}
         {
         }
 
@@ -22,13 +22,13 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
-        experimental::Color baseColor() const noexcept
+        experimental::Color diffuse() const noexcept
         {
-            return baseColor_;
+            return diffuse_;
         }
 
     private:
         container::SlotMap<Shader>::Handle shaderHandle_;
-        experimental::Color baseColor_;
+        experimental::Color diffuse_;
     };
 }

@@ -3,6 +3,7 @@
 #include <thread>
 
 #include "bc/engine/application.hpp"
+#include "bc/engine/asset_manager.hpp"
 #include "bc/engine/context.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/platform/input.hpp"
@@ -37,7 +38,8 @@ namespace bc::engine
             window_{platform_.createWindow(info.windowInfo)},
             input_{platform_.createInput(info.inputInfo, window_)},
             renderer_{info.rendererInfo},
-            context_{window_.context(), input_.context(), renderer_.context()}    
+            assetManager_{renderer_},
+            context_{window_.context(), input_.context(), renderer_.context(), assetManager_}    
         {
             if(info.maxFramerate != 0)
                 targetFrametime_ = time::toNanoseconds(time::Seconds{1}) / info.maxFramerate;
@@ -107,6 +109,7 @@ namespace bc::engine
         platform::Input& input_;
         graphics::Renderer renderer_;
 
+        AssetManager assetManager_;
         Context context_;
     };
 }

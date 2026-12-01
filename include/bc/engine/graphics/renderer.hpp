@@ -4,6 +4,7 @@
 
 #include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/mesh.hpp"
+#include "bc/engine/graphics/model.hpp"
 #include "glad/glad.h"
 #include "bc/core/exceptions.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
@@ -41,9 +42,9 @@ namespace bc::engine::graphics
             {
             }
 
-            Void render(const container::SlotMap<Mesh>::Handle& meshHandle, const container::SlotMap<Material>::Handle& materialHandle)
+            Void render(const container::SlotMap<Model>::Handle& modelHandle)
             {
-                renderer_.render(meshHandle, materialHandle);
+                renderer_.render(modelHandle);
             }
 
             Void setClearColor(const experimental::Color& color)
@@ -58,15 +59,21 @@ namespace bc::engine::graphics
             }
 
             [[nodiscard]]
+            container::SlotMap<Material>& materialManager() noexcept
+            {
+                return renderer_.materialManager();
+            }
+
+            [[nodiscard]]
             container::SlotMap<Mesh>& meshManager() noexcept
             {
                 return renderer_.meshManager();
             }
 
             [[nodiscard]]
-            container::SlotMap<Material>& materialManager() noexcept
+            container::SlotMap<Model>& modelManager() noexcept
             {
-                return renderer_.materialManager();
+                return renderer_.modelManager();
             }
             
         private:
@@ -90,22 +97,27 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
-        Void render(const container::SlotMap<Mesh>::Handle& meshHandle, const container::SlotMap<Material>::Handle& materialHandle)
+        Void render(const container::SlotMap<Model>::Handle& modelHandle)
         {
-            Mesh& mesh{meshManager_.get(meshHandle)};
-            Material& material{materialManager_.get(materialHandle)};
-            Shader& shader{shaderManager_.get(material.shaderHandle())};
+            Model& model{modelManager_.get(modelHandle)};
+            
+            for(const Part& part : model.parts())
+            {
+                Mesh& mesh{meshManager_.get(part.mesh)};
+                Material& material{materialManager_.get(part.material)};
+                Shader& shader{shaderManager_.get(material.shaderHandle())};
 
-            shader.bind();
+                shader.bind();
 
-            shader.set("uBaseColor", material.baseColor());
+                shader.set("uBaseColor", material.diffuse());
 
-            mesh.bind();
+                mesh.bind();
 
-            if(mesh.indexCount() == 0)
-                glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount());
-            else
-                glDrawElements(GL_TRIANGLES, mesh.indexCount(), GL_UNSIGNED_INT, Null);
+                if(mesh.indexCount() == 0)
+                    glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount());
+                else
+                    glDrawElements(GL_TRIANGLES, mesh.indexCount(), GL_UNSIGNED_INT, Null);
+            }
         }
 
         Void setViewportSize(const math::Vector2f& framebufferSize)
@@ -130,15 +142,21 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
+        container::SlotMap<Material>& materialManager() noexcept
+        {
+            return materialManager_;
+        }
+
+        [[nodiscard]]
         container::SlotMap<Mesh>& meshManager() noexcept
         {
             return meshManager_;
         }
 
         [[nodiscard]]
-        container::SlotMap<Material>& materialManager() noexcept
+        container::SlotMap<Model>& modelManager() noexcept
         {
-            return materialManager_;
+            return modelManager_;
         }
 
         [[nodiscard]]
@@ -151,8 +169,9 @@ namespace bc::engine::graphics
         log::Logger logger_;
 
         container::SlotMap<Shader> shaderManager_;
-        container::SlotMap<Mesh> meshManager_;
         container::SlotMap<Material> materialManager_;
+        container::SlotMap<Mesh> meshManager_;
+        container::SlotMap<Model> modelManager_;
     };
 
     [[nodiscard]]
