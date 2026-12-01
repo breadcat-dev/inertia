@@ -41,9 +41,9 @@ namespace bc::engine::graphics
             {
             }
 
-            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, Mesh& mesh)
+            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, const container::SlotMap<Mesh>::Handle& meshHandle)
             {
-                renderer_.render(shaderHandle, mesh);
+                renderer_.render(shaderHandle, meshHandle);
             }
 
             Void setClearColor(const experimental::Color& color)
@@ -55,6 +55,12 @@ namespace bc::engine::graphics
             container::SlotMap<Shader>& shaderManager() noexcept
             {
                 return renderer_.shaderManager();
+            }
+
+            [[nodiscard]]
+            container::SlotMap<Mesh>& meshManager() noexcept
+            {
+                return renderer_.meshManager();
             }
             
         private:
@@ -78,9 +84,10 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
-        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, Mesh& mesh)
+        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, const container::SlotMap<Mesh>::Handle& meshHandle)
         {
             Shader& shader{shaderManager_.get(shaderHandle)};
+            Mesh& mesh{meshManager_.get(meshHandle)};
 
             shader.bind();
             mesh.bind();
@@ -113,6 +120,12 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
+        container::SlotMap<Mesh>& meshManager() noexcept
+        {
+            return meshManager_;
+        }
+
+        [[nodiscard]]
         Context context() noexcept
         {
             return Context{*this};
@@ -122,6 +135,7 @@ namespace bc::engine::graphics
         log::Logger logger_;
 
         container::SlotMap<Shader> shaderManager_;
+        container::SlotMap<Mesh> meshManager_;
     };
 
     [[nodiscard]]

@@ -11,6 +11,7 @@
 #include "bc/core/attributes.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/time/timer.hpp"
+#include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
 namespace bc::engine
@@ -30,7 +31,7 @@ namespace bc::engine
         // ---
 
         explicit Engine(const CreateInfo& info) :
-            targetFrametime_{time::toNanoseconds(time::Seconds{1}) / info.maxFramerate},
+            targetFrametime_{},
             logger_{log::Logger::console("Engine")},
             platform_{},
             window_{platform_.createWindow(info.windowInfo)},
@@ -38,6 +39,8 @@ namespace bc::engine
             renderer_{info.rendererInfo},
             context_{window_.context(), input_.context(), renderer_.context()}    
         {
+            if(info.maxFramerate != 0)
+                targetFrametime_ = time::toNanoseconds(time::Seconds{1}) / info.maxFramerate;
         }
 
         ~Engine()
@@ -94,7 +97,7 @@ namespace bc::engine
             application.onShutdown(context_);
         }  
 
-        const time::Nanoseconds targetFrametime_;
+        time::Nanoseconds targetFrametime_;
 
         log::Logger logger_;
         time::Timer timer_;

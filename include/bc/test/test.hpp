@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bc/core/exceptions.hpp"
+#include "tinyobjloader/tiny_obj_loader.h"
 #include "bc/container/array.hpp"
 #include "bc/container/slot_map.hpp"
 #include "bc/container/vector.hpp"
@@ -19,49 +21,13 @@
 
 namespace bc::test
 {
-    inline container::Array<engine::graphics::Vertex, 4> vertexData
-    {
-        engine::graphics::Vertex
-        {
-            .position = {-0.5f, -0.5f, 0.0f},
-            .uv = {}
-        },
-
-        engine::graphics::Vertex
-        {
-            .position = {0.5f, -0.5f, 0.0f},
-            .uv = {}
-        },
-
-        engine::graphics::Vertex
-        {
-            .position = {0.5f, 0.5f, 0.0f},
-            .uv = {}
-        },
-
-        engine::graphics::Vertex
-        {
-            .position = {-0.5f, 0.5f, 0.0f},
-            .uv = {}
-        }
-    };
-
-    inline container::Array<UInt32, 6> indexData
-    {
-        0, 1, 2,
-        2, 3, 0
-    };
-
-    inline container::View<engine::graphics::Vertex> vertices{vertexData.data(), vertexData.size()};
-    inline container::View<UInt32> indices{indexData.data(), indexData.size()};
-
     class Test : public engine::Application
     {
     public:
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
             shaderHandle_{container::SlotMap<engine::graphics::Shader>::INVALID_HANDLE},
-            mesh_{}
+            meshHandle_{container::SlotMap<engine::graphics::Mesh>::INVALID_HANDLE}
         {
         }
 
@@ -69,11 +35,36 @@ namespace bc::test
         {
             context.renderer.setClearColor({0.1f, 0.1f, 0.1f, 1.0f});
 
+            // ---
+
             engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
             engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
             shaderHandle_ = context.renderer.shaderManager().emplace(vertex, fragment);
 
-            mesh_ = memory::makeUnique<engine::graphics::Mesh>(vertices, indices);
+            // ---
+
+            tinyobj::ObjReader reader{};
+            tinyobj::ObjReaderConfig config{};
+            config.triangulate = true;
+
+            if(!reader.ParseFromFile("assets/meshes/ak47.obj"))
+                throw RuntimeError("Failed to parse mesh");
+
+            std::vector<engine::graphics::Vertex> vertices{};
+            for(Size i = 0; i < reader.GetAttrib().vertices.size(); i += 3)
+                vertices.push_back({{reader.GetAttrib().vertices[i], reader.GetAttrib().vertices[i + 1], reader.GetAttrib().vertices[i + 2]}, {}});
+
+            std::vector<UInt32> indices{};
+            for(const tinyobj::shape_t& shape : reader.GetShapes())
+                for (const tinyobj::index_t& index : shape.mesh.indices)
+                    indices.push_back(static_cast<UInt32>(index.vertex_index));
+
+            container::View<engine::graphics::Vertex> vertexView{vertices.data(), vertices.size()};
+            container::View<UInt32> indexView{indices.data(), indices.size()};
+
+            meshHandle_ = context.renderer.meshManager().emplace(vertexView, indexView);
+
+            // ---
 
             context.window.show();
         }
@@ -89,13 +80,11 @@ namespace bc::test
 
         Void onRender(engine::Context& context) override
         {
-            context.renderer.render(shaderHandle_, *mesh_);
+            context.renderer.render(shaderHandle_, meshHandle_);
         }
 
         Void onShutdown(engine::Context& context) override
         {
-            mesh_.reset();
-
             Size averageFrametime{};
             for(time::Nanoseconds frametime : frametimes_)
                 averageFrametime += time::toCount(frametime);
@@ -111,6 +100,6 @@ namespace bc::test
         container::Vector<time::Nanoseconds> frametimes_;
 
         container::SlotMap<engine::graphics::Shader>::Handle shaderHandle_;
-        memory::UniquePointer<engine::graphics::Mesh> mesh_;
+        container::SlotMap<engine::graphics::Mesh>::Handle meshHandle_;
     };
 }
