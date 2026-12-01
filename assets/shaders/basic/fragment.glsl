@@ -1,8 +1,10 @@
 #version 460 core
 
+uniform vec4 uBaseColor;
+
 out vec4 oColor;
 
 void main()
 {
-    oColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);
+    oColor = vec4(uBaseColor.x, uBaseColor.y, uBaseColor.z, uBaseColor.w);
 } 

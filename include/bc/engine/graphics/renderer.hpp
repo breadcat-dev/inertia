@@ -2,11 +2,11 @@
 
 #include <GLFW/glfw3.h>
 
+#include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/mesh.hpp"
 #include "glad/glad.h"
 #include "bc/core/exceptions.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
-#include "bc/engine/graphics/vertex/vertex_array.hpp"
 #include "bc/experimental/color.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/binary/bitwise.hpp"
@@ -41,9 +41,9 @@ namespace bc::engine::graphics
             {
             }
 
-            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, const container::SlotMap<Mesh>::Handle& meshHandle)
+            Void render(const container::SlotMap<Mesh>::Handle& meshHandle, const container::SlotMap<Material>::Handle& materialHandle)
             {
-                renderer_.render(shaderHandle, meshHandle);
+                renderer_.render(meshHandle, materialHandle);
             }
 
             Void setClearColor(const experimental::Color& color)
@@ -61,6 +61,12 @@ namespace bc::engine::graphics
             container::SlotMap<Mesh>& meshManager() noexcept
             {
                 return renderer_.meshManager();
+            }
+
+            [[nodiscard]]
+            container::SlotMap<Material>& materialManager() noexcept
+            {
+                return renderer_.materialManager();
             }
             
         private:
@@ -84,12 +90,16 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
-        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, const container::SlotMap<Mesh>::Handle& meshHandle)
+        Void render(const container::SlotMap<Mesh>::Handle& meshHandle, const container::SlotMap<Material>::Handle& materialHandle)
         {
-            Shader& shader{shaderManager_.get(shaderHandle)};
             Mesh& mesh{meshManager_.get(meshHandle)};
+            Material& material{materialManager_.get(materialHandle)};
+            Shader& shader{shaderManager_.get(material.shaderHandle())};
 
             shader.bind();
+
+            shader.set("uBaseColor", material.baseColor());
+
             mesh.bind();
 
             if(mesh.indexCount() == 0)
@@ -126,6 +136,12 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
+        container::SlotMap<Material>& materialManager() noexcept
+        {
+            return materialManager_;
+        }
+
+        [[nodiscard]]
         Context context() noexcept
         {
             return Context{*this};
@@ -136,6 +152,7 @@ namespace bc::engine::graphics
 
         container::SlotMap<Shader> shaderManager_;
         container::SlotMap<Mesh> meshManager_;
+        container::SlotMap<Material> materialManager_;
     };
 
     [[nodiscard]]

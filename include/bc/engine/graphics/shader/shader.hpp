@@ -5,6 +5,9 @@
 #include "bc/core/exceptions.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/graphics/shader/shader_source.hpp"
+#include "bc/math/vector.hpp"
+#include "bc/math/matrix.hpp"
+#include "bc/experimental/color.hpp"
 #include "glad/glad.h"
 
 namespace bc::engine::graphics
@@ -41,9 +44,29 @@ namespace bc::engine::graphics
             glDeleteShader(fragment);
         }   
 
-        Void bind() const noexcept
+        Void bind() noexcept
         {
             glUseProgram(handle_);
+        }
+
+        Void set(const StringView name, const Float32 value)
+        {
+            glUniform1f(uniformLocation(name), value);
+        }
+
+        Void set(const StringView name, const math::Vector3f& value)
+        {
+            glUniform3f(uniformLocation(name), value.x, value.y, value.z);
+        }
+
+        Void set(const StringView name, const experimental::Color& value)
+        {
+            glUniform4f(uniformLocation(name), value.red, value.green, value.blue, value.alpha);
+        }
+
+        Void set(const StringView name, const math::Matrix4f& value)
+        {            
+            glUniformMatrix4fv(uniformLocation(name), 1, GL_TRUE, value.data());
         }
 
     private:
@@ -64,6 +87,12 @@ namespace bc::engine::graphics
                 StringView log{buffer.view().data(), buffer.view().size()};
                 throw RuntimeError("Failed to compile shader:\n{}", log);
             }
+        }
+
+        [[nodiscard]]
+        GLint uniformLocation(StringView name) const
+        {
+            return glGetUniformLocation(handle_, name.data());
         }
 
         // ---

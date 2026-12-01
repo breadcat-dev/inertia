@@ -1,8 +1,9 @@
 #pragma once
 
 #include "bc/core/exceptions.hpp"
+#include "bc/engine/graphics/material.hpp"
+#include "bc/experimental/color.hpp"
 #include "tinyobjloader/tiny_obj_loader.h"
-#include "bc/container/array.hpp"
 #include "bc/container/slot_map.hpp"
 #include "bc/container/vector.hpp"
 #include "bc/container/view.hpp"
@@ -15,7 +16,6 @@
 #include "bc/engine/graphics/vertex/vertex.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/log/logger.hpp"
-#include "bc/memory/pointer.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
@@ -26,8 +26,8 @@ namespace bc::test
     public:
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
-            shaderHandle_{container::SlotMap<engine::graphics::Shader>::INVALID_HANDLE},
-            meshHandle_{container::SlotMap<engine::graphics::Mesh>::INVALID_HANDLE}
+            meshHandle_{container::SlotMap<engine::graphics::Mesh>::INVALID_HANDLE},
+            materialHandle_{container::SlotMap<engine::graphics::Material>::INVALID_HANDLE}
         {
         }
 
@@ -37,17 +37,11 @@ namespace bc::test
 
             // ---
 
-            engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
-            engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
-            shaderHandle_ = context.renderer.shaderManager().emplace(vertex, fragment);
-
-            // ---
-
             tinyobj::ObjReader reader{};
             tinyobj::ObjReaderConfig config{};
             config.triangulate = true;
 
-            if(!reader.ParseFromFile("assets/meshes/ak47.obj"))
+            if(!reader.ParseFromFile("assets/meshes/ak47.obj", config))
                 throw RuntimeError("Failed to parse mesh");
 
             std::vector<engine::graphics::Vertex> vertices{};
@@ -66,6 +60,14 @@ namespace bc::test
 
             // ---
 
+            engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
+            engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
+            container::SlotMap<engine::graphics::Shader>::Handle shaderHandle{context.renderer.shaderManager().emplace(vertex, fragment)};
+
+            materialHandle_ = context.renderer.materialManager().emplace(shaderHandle, experimental::Color{1.0f, 0.0f, 0.0f, 1.0f});
+
+            // ---
+
             context.window.show();
         }
 
@@ -80,7 +82,7 @@ namespace bc::test
 
         Void onRender(engine::Context& context) override
         {
-            context.renderer.render(shaderHandle_, meshHandle_);
+            context.renderer.render(meshHandle_, materialHandle_);
         }
 
         Void onShutdown(engine::Context& context) override
@@ -99,7 +101,7 @@ namespace bc::test
 
         container::Vector<time::Nanoseconds> frametimes_;
 
-        container::SlotMap<engine::graphics::Shader>::Handle shaderHandle_;
         container::SlotMap<engine::graphics::Mesh>::Handle meshHandle_;
+        container::SlotMap<engine::graphics::Material>::Handle materialHandle_;
     };
 }
