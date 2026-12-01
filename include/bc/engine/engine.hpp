@@ -36,7 +36,7 @@ namespace bc::engine
             window_{platform_.createWindow(info.windowInfo)},
             input_{platform_.createInput(info.inputInfo, window_)},
             renderer_{info.rendererInfo},
-            context_{window_, input_, renderer_}    
+            context_{window_.context(), input_.context(), renderer_.context()}    
         {
         }
 

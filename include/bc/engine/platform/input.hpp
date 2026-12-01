@@ -129,6 +129,44 @@ namespace bc::engine::platform
             RELEASED
         };
 
+        class Context
+        {
+        public:
+            explicit constexpr Context(Input& input) :
+                input_{input}
+            {
+            }
+
+            [[nodiscard]]
+            State key(const Key key) const noexcept
+            {
+                return input_.key(key);
+            }
+
+            [[nodiscard]]
+            State mouseButton(const MouseButton key) const noexcept
+            {
+                return input_.mouseButton(key);
+            }
+
+            [[nodiscard]]
+            math::Vector2f mousePosition() const noexcept
+            {
+                return input_.mousePosition();
+            }
+
+            [[nodiscard]]
+            math::Vector2f mouseDelta() const noexcept
+            {
+                return input_.mouseDelta();
+            }
+
+        private:
+            Input& input_;
+        };
+
+        friend class Context;
+
         // ---
 
         Input(Input&& other) noexcept :
@@ -179,6 +217,7 @@ namespace bc::engine::platform
             currentMousePosition_ = {static_cast<Float32>(mousePositionX), static_cast<Float32>(mousePositionY)};
         }
 
+        [[nodiscard]]
         State key(const Key key) const noexcept
         {
             const Size index = static_cast<Size>(key);
@@ -194,6 +233,7 @@ namespace bc::engine::platform
             return current ? State::DOWN : State::UP;
         }
 
+        [[nodiscard]]
         State mouseButton(const MouseButton key) const noexcept
         {
             const Size index = static_cast<Size>(key);
@@ -209,14 +249,22 @@ namespace bc::engine::platform
             return current ? State::DOWN : State::UP;
         }
 
+        [[nodiscard]]
         math::Vector2f mousePosition() const noexcept
         {
             return currentMousePosition_;
         }
 
+        [[nodiscard]]
         math::Vector2f mouseDelta() const noexcept
         {
             return {previousMousePosition_.x - currentMousePosition_.x, previousMousePosition_.y - currentMousePosition_.y};
+        }
+
+        [[nodiscard]]
+        Context context() noexcept
+        {
+            return Context{*this};
         }
 
     private:

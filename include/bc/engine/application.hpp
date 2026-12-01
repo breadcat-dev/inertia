@@ -11,9 +11,9 @@ namespace bc::engine
     public:
         virtual ~Application() = default;
 
-        virtual Void onInitialize(const Context& context) = 0;
-        virtual Void onUpdate(const Context& context, time::SteadyDuration deltaTime) = 0;
-        virtual Void onRender(const Context& context) = 0;
-        virtual Void onShutdown(const Context& context) = 0;
+        virtual Void onInitialize(Context& context) = 0;
+        virtual Void onUpdate(Context& context, time::SteadyDuration deltaTime) = 0;
+        virtual Void onRender(Context& context) = 0;
+        virtual Void onShutdown(Context& context) = 0;
     };
 }

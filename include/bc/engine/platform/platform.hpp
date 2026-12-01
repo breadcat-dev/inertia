@@ -38,6 +38,7 @@ namespace bc::engine::platform
             glfwTerminate();
         }
 
+        [[nodiscard]]
         Window& createWindow(const Window::CreateInfo& info)
         {
             glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -77,11 +78,7 @@ namespace bc::engine::platform
             windows_.erase(iterator);
         }
 
-        Void pollEvents()
-        {
-            glfwPollEvents();
-        }
-
+        [[nodiscard]]
         Input& createInput(const Input::CreateInfo& info, Window& window)
         {
             container::Vector<memory::UniquePointer<Window>>::iterator iterator = std::find_if(windows_.begin(), windows_.end(), [&window](const memory::UniquePointer<Window>& pointer){return &window == pointer.get();});
@@ -102,6 +99,11 @@ namespace bc::engine::platform
 
             input.handle_ = Null;
             inputs_.erase(iterator);
+        }
+
+        Void pollEvents()
+        {
+            glfwPollEvents();
         }
 
     private:

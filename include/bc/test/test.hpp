@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bc/container/array.hpp"
+#include "bc/container/slot_map.hpp"
 #include "bc/container/vector.hpp"
 #include "bc/container/view.hpp"
 #include "bc/core/types.hpp"
@@ -17,7 +18,6 @@
 #include "bc/memory/pointer.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
-#include <GL/gl.h>
 
 namespace bc::test
 {
@@ -46,17 +46,20 @@ namespace bc::test
     {
     public:
         explicit constexpr Test() :
-            logger_{log::Logger::console("Test")}
+            logger_{log::Logger::console("Test")},
+            shaderHandle_{container::SlotMap<engine::graphics::Shader>::INVALID_HANDLE},
+            buffer_{},
+            array_{}
         {
         }
 
-        Void onInitialize(const engine::Context& context) override
+        Void onInitialize(engine::Context& context) override
         {
             context.renderer.setClearColor({0.1f, 0.1f, 0.1f, 1.0f});
 
             engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
             engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
-            shader_ = memory::makeUnique<engine::graphics::Shader>(vertex, fragment);
+            shaderHandle_ = context.renderer.shaderManager().emplace(vertex, fragment);
 
             buffer_ = memory::makeUnique<engine::graphics::VertexBuffer>(container::View<engine::graphics::Vertex>{vertices.data(), vertices.size()});
             array_ = memory::makeUnique<engine::graphics::VertexArray>(engine::graphics::VertexLayout::vertex());
@@ -64,7 +67,7 @@ namespace bc::test
             context.window.show();
         }
 
-        Void onUpdate(const engine::Context& context, time::SteadyDuration deltaTime) override
+        Void onUpdate(engine::Context& context, time::SteadyDuration deltaTime) override
         {
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
@@ -79,17 +82,13 @@ namespace bc::test
                 frametimes_.push_back(time::toNanoseconds(deltaTime));
         }
 
-        Void onRender(const engine::Context& context) override
+        Void onRender(engine::Context& context) override
         {
-            shader_->use();
-            array_->bind();
-
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+            context.renderer.render(shaderHandle_, *array_);
         }
 
-        Void onShutdown(const engine::Context& context) override
+        Void onShutdown(engine::Context& context) override
         {
-            shader_.reset();
             buffer_.reset();
             array_.reset();
 
@@ -106,8 +105,8 @@ namespace bc::test
         log::Logger logger_;
 
         container::Vector<time::Nanoseconds> frametimes_;
-        memory::UniquePointer<engine::graphics::Shader> shader_{};
-        memory::UniquePointer<engine::graphics::VertexBuffer> buffer_{};
-        memory::UniquePointer<engine::graphics::VertexArray> array_{};
+        container::SlotMap<engine::graphics::Shader>::Handle shaderHandle_;
+        memory::UniquePointer<engine::graphics::VertexBuffer> buffer_;
+        memory::UniquePointer<engine::graphics::VertexArray> array_;
     };
 }

@@ -8,8 +8,8 @@ namespace bc::engine
 {
     struct Context
     {
-        platform::Window& window;
-        platform::Input& input;
-        graphics::Renderer& renderer;
+        platform::Window::Context window;
+        platform::Input::Context input;
+        graphics::Renderer::Context renderer;
     };
 }

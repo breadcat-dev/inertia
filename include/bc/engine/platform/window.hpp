@@ -31,6 +31,35 @@ namespace bc::engine::platform
             Flag flags;
         };
 
+        class Context
+        {
+        public:
+            explicit constexpr Context(Window& window) :
+                window_{window}
+            {
+            }
+
+            Void show() noexcept
+            {
+                window_.show();
+            }
+
+            Void hide() noexcept
+            {
+                window_.hide();
+            }
+
+            Void requestClose() noexcept
+            {
+                window_.requestClose();
+            }
+            
+        private:
+            Window& window_;
+        };  
+
+        friend class Context;
+
         // ---
 
         Window(Window&& other) noexcept :
@@ -53,37 +82,41 @@ namespace bc::engine::platform
 
         Void swapBuffers() noexcept
         {
+            verify(handle_, "Invalid handle");
+
             glfwSwapBuffers(handle_);
         }
 
-        Void show() const noexcept
+        Void show() noexcept
         {
             verify(handle_, "Invalid handle");
 
             glfwShowWindow(handle_);
         }
 
-        Void hide() const noexcept
+        Void hide() noexcept
         {
             verify(handle_, "Invalid handle");
 
             glfwHideWindow(handle_);
         }
 
-        Boolean shouldClose() const noexcept
-        {
-            verify(handle_, "Invalid handle");
-
-            return glfwWindowShouldClose(handle_);
-        }
-
-        Void requestClose() const noexcept
+        Void requestClose() noexcept
         {
             verify(handle_, "Invalid handle");
 
             glfwSetWindowShouldClose(handle_, GLFW_TRUE);
         }
 
+        [[nodiscard]]
+        Boolean shouldClose() noexcept
+        {
+            verify(handle_, "Invalid handle");
+
+            return glfwWindowShouldClose(handle_);
+        }
+
+        [[nodiscard]]
         math::Vector2f framebufferSize() noexcept
         {
             int width;
@@ -92,6 +125,12 @@ namespace bc::engine::platform
             glfwGetFramebufferSize(handle_, &width, &height);
 
             return {static_cast<Float32>(width), static_cast<Float32>(height)};
+        }
+
+        [[nodiscard]]
+        Context context() noexcept
+        {
+            return Context{*this};
         }
 
     private:

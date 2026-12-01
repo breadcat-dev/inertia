@@ -3,11 +3,14 @@
 #include <glad/glad.h>
 
 #include "bc/core/exceptions.hpp"
+#include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/vertex/vertex_array.hpp"
 #include "bc/engine/platform/platform.hpp"
 #include "bc/experimental/color.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/binary/bitwise.hpp"
 #include "bc/core/attributes.hpp"
+#include "bc/container/slot_map.hpp"
 #include "bc/binary/flagwise.hpp"
 #include "bc/core/types.hpp"
 #include "bc/math/vector.hpp"
@@ -17,8 +20,6 @@ namespace bc::engine::graphics
     class Renderer : public NonCopyable, public NonMovable
     {
     public:
-        friend class platform::Platform;
-        
         enum class Flag : UInt32
         {
             NONE = 0,
@@ -31,10 +32,41 @@ namespace bc::engine::graphics
             Flag flags;
         };
 
+        class Context
+        {
+        public:
+            explicit constexpr Context(Renderer& renderer) :
+                renderer_{renderer}
+            {
+            }
+
+            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, VertexArray& array)
+            {
+                renderer_.render(shaderHandle, array);
+            }
+
+            Void setClearColor(const experimental::Color& color)
+            {
+                renderer_.setClearColor(color);
+            }
+
+            [[nodiscard]]
+            container::SlotMap<Shader>& shaderManager() noexcept
+            {
+                return renderer_.shaderManager();
+            }
+            
+        private:
+            Renderer& renderer_;
+        };  
+
+        friend class Context;
+
         // ---
 
         explicit constexpr Renderer(const CreateInfo& info) :
-            logger_{log::Logger::console("Renderer")}
+            logger_{log::Logger::console("Renderer")},
+            shaderManager_{}
         {
             if(!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
                 throw RuntimeError("Failed to initialize GLAD");
@@ -45,23 +77,46 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
+        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, VertexArray& array)
+        {
+            Shader& shader{shaderManager_.get(shaderHandle)};
+
+            shader.bind();
+            array.bind();
+
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+        }
+
         Void setViewportSize(const math::Vector2f& framebufferSize)
         {
             glViewport(0, 0, static_cast<int>(framebufferSize.x), static_cast<int>(framebufferSize.y));
         }
 
-        Void setClearColor(const experimental::Color& color) const noexcept
+        Void setClearColor(const experimental::Color& color)
         {
             glClearColor(color.red, color.green, color.blue, color.alpha);
         }
 
-        Void clear() const noexcept
+        Void clear()
         {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        }
+
+        [[nodiscard]]
+        container::SlotMap<Shader>& shaderManager() noexcept
+        {
+            return shaderManager_;
+        }
+
+        [[nodiscard]]
+        Context context() noexcept
+        {
+            return Context{*this};
         }
 
     private:
         log::Logger logger_;
 
+        container::SlotMap<Shader> shaderManager_;
     };
 }

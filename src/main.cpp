@@ -21,7 +21,7 @@ int main()
     {
         .title = "Test",
         .size = {800.0f, 600.0f},
-        .flags = engine::platform::Window::Flag::NONE
+        .flags = engine::platform::Window::Flag::RESIZABLE
     };
 
     engine::platform::Input::CreateInfo inputInfo
@@ -53,7 +53,7 @@ int main()
     catch(const std::exception& exception)
     {
         logger.separator(log::Level::ERROR);
-        logger.error("An error has occured: {}", exception.what());
+        std::println("{}", exception.what());
         logger.separator(log::Level::ERROR);
     }
 

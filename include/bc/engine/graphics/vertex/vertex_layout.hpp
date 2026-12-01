@@ -11,6 +11,7 @@ namespace bc::engine::graphics
         container::Vector<VertexAttribute> attributes;
         Size stride;
 
+        [[nodiscard]]
         static constexpr VertexLayout vertex() noexcept
         {
             return

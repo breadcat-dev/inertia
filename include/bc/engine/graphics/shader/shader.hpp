@@ -41,7 +41,7 @@ namespace bc::engine::graphics
             glDeleteShader(fragment);
         }   
 
-        Void use() const noexcept
+        Void bind() const noexcept
         {
             glUseProgram(handle_);
         }
