@@ -7,6 +7,7 @@
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
 #include "bc/engine/graphics/buffer/vertex_buffer.hpp"
+#include "bc/engine/graphics/mesh.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/graphics/shader/shader_source.hpp"
@@ -21,7 +22,7 @@
 
 namespace bc::test
 {
-    inline container::Array<engine::graphics::Vertex, 9> vertices
+    inline container::Array<engine::graphics::Vertex, 4> vertexData
     {
         engine::graphics::Vertex
         {
@@ -37,10 +38,25 @@ namespace bc::test
 
         engine::graphics::Vertex
         {
-            .position = {0.0f, 0.5f, 0.0f},
+            .position = {0.5f, 0.5f, 0.0f},
+            .uv = {}
+        },
+
+        engine::graphics::Vertex
+        {
+            .position = {-0.5f, 0.5f, 0.0f},
             .uv = {}
         }
     };
+
+    inline container::Array<UInt32, 6> indexData
+    {
+        0, 1, 2,
+        2, 3, 0
+    };
+
+    inline container::View<engine::graphics::Vertex> vertices{vertexData.data(), vertexData.size()};
+    inline container::View<UInt32> indices{indexData.data(), indexData.size()};
 
     class Test : public engine::Application
     {
@@ -48,8 +64,7 @@ namespace bc::test
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
             shaderHandle_{container::SlotMap<engine::graphics::Shader>::INVALID_HANDLE},
-            buffer_{},
-            array_{}
+            mesh_{}
         {
         }
 
@@ -61,8 +76,7 @@ namespace bc::test
             engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
             shaderHandle_ = context.renderer.shaderManager().emplace(vertex, fragment);
 
-            buffer_ = memory::makeUnique<engine::graphics::VertexBuffer>(container::View<engine::graphics::Vertex>{vertices.data(), vertices.size()});
-            array_ = memory::makeUnique<engine::graphics::VertexArray>(engine::graphics::VertexLayout::vertex());
+            mesh_ = memory::makeUnique<engine::graphics::Mesh>(vertices, indices);
 
             context.window.show();
         }
@@ -72,25 +86,18 @@ namespace bc::test
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
 
-            /*math::Vector2f mousePosition{context.input.mousePosition()};
-            logger_.debug("Mouse position: ({}, {})", mousePosition.x, mousePosition.y);
-
-            math::Vector2f mouseDelta{context.input.mouseDelta()};
-            logger_.debug("Mouse delta: ({}, {})", mouseDelta.x, mouseDelta.y);*/
-
             if(frametimes_.size() < 1000)
                 frametimes_.push_back(time::toNanoseconds(deltaTime));
         }
 
         Void onRender(engine::Context& context) override
         {
-            context.renderer.render(shaderHandle_, *array_);
+            context.renderer.render(shaderHandle_, *mesh_);
         }
 
         Void onShutdown(engine::Context& context) override
         {
-            buffer_.reset();
-            array_.reset();
+            mesh_.reset();
 
             Size averageFrametime{};
             for(time::Nanoseconds frametime : frametimes_)
@@ -105,8 +112,8 @@ namespace bc::test
         log::Logger logger_;
 
         container::Vector<time::Nanoseconds> frametimes_;
+
         container::SlotMap<engine::graphics::Shader>::Handle shaderHandle_;
-        memory::UniquePointer<engine::graphics::VertexBuffer> buffer_;
-        memory::UniquePointer<engine::graphics::VertexArray> array_;
+        memory::UniquePointer<engine::graphics::Mesh> mesh_;
     };
 }

@@ -29,7 +29,7 @@ namespace bc::engine::graphics
             glDeleteVertexArrays(1, &handle_);
         }
 
-        Void bind() const noexcept
+        Void bind() noexcept
         {
             glBindVertexArray(handle_);
         }

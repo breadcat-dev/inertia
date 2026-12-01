@@ -10,12 +10,12 @@ namespace bc::engine::graphics
     class VertexBuffer : public NonCopyable, public NonMovable
     {
     public:
-        explicit VertexBuffer(const container::View<Vertex> data)
+        explicit VertexBuffer(const container::View<Vertex> vertices)
         {
             glGenBuffers(1, &handle_);
             glBindBuffer(GL_ARRAY_BUFFER, handle_);
             
-            glBufferData(GL_ARRAY_BUFFER, data.bytes(), data.data(), GL_STATIC_DRAW);
+            glBufferData(GL_ARRAY_BUFFER, vertices.bytes(), vertices.data(), GL_STATIC_DRAW);
         }
 
         ~VertexBuffer()
@@ -23,7 +23,7 @@ namespace bc::engine::graphics
             glDeleteBuffers(1, &handle_);
         }
 
-        Void bind() const noexcept
+        Void bind() noexcept
         {
             glBindBuffer(GL_ARRAY_BUFFER, handle_);
         }

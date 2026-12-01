@@ -1,11 +1,12 @@
 #pragma once
 
-#include <glad/glad.h>
+#include <GLFW/glfw3.h>
 
+#include "bc/engine/graphics/mesh.hpp"
+#include "glad/glad.h"
 #include "bc/core/exceptions.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/graphics/vertex/vertex_array.hpp"
-#include "bc/engine/platform/platform.hpp"
 #include "bc/experimental/color.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/binary/bitwise.hpp"
@@ -40,9 +41,9 @@ namespace bc::engine::graphics
             {
             }
 
-            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, VertexArray& array)
+            Void render(const container::SlotMap<Shader>::Handle& shaderHandle, Mesh& mesh)
             {
-                renderer_.render(shaderHandle, array);
+                renderer_.render(shaderHandle, mesh);
             }
 
             Void setClearColor(const experimental::Color& color)
@@ -77,14 +78,17 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
-        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, VertexArray& array)
+        Void render(const container::SlotMap<Shader>::Handle& shaderHandle, Mesh& mesh)
         {
             Shader& shader{shaderManager_.get(shaderHandle)};
 
             shader.bind();
-            array.bind();
+            mesh.bind();
 
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+            if(mesh.indexCount() == 0)
+                glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount());
+            else
+                glDrawElements(GL_TRIANGLES, mesh.indexCount(), GL_UNSIGNED_INT, Null);
         }
 
         Void setViewportSize(const math::Vector2f& framebufferSize)
