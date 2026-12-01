@@ -123,4 +123,10 @@ namespace bc::engine::graphics
 
         container::SlotMap<Shader> shaderManager_;
     };
+
+    [[nodiscard]]
+    constexpr Renderer::Flag operator|(Renderer::Flag first, Renderer::Flag second) noexcept
+    {
+        return binary::setFlag(first, second);
+    }
 }

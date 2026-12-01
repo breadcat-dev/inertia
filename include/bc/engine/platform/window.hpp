@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 #include <utility>
 
+#include "bc/binary/flagwise.hpp"
 #include "bc/core/attributes.hpp"
 #include "bc/core/verification.hpp"
 #include "bc/math/vector.hpp"
@@ -143,4 +144,10 @@ namespace bc::engine::platform
 
         GLFWwindow* handle_;
     };
+    
+    [[nodiscard]]
+    constexpr Window::Flag operator|(Window::Flag first, Window::Flag second) noexcept
+    {
+        return binary::setFlag(first, second);
+    }
 }

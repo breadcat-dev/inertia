@@ -1,9 +1,9 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
-#include <print>
 #include <utility>
 
+#include "bc/binary/flagwise.hpp"
 #include "bc/core/attributes.hpp"
 #include "bc/core/types.hpp"
 #include "bc/container/array.hpp"
@@ -286,4 +286,10 @@ namespace bc::engine::platform
         math::Vector2f currentMousePosition_;
         math::Vector2f previousMousePosition_;
     };
+
+    [[nodiscard]]
+    constexpr Input::CursorMode operator|(Input::CursorMode first, Input::CursorMode second) noexcept
+    {
+        return binary::setFlag(first, second);
+    }
 }

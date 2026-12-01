@@ -1,5 +1,6 @@
 #include <cstdlib>
 
+#include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/engine/platform/window.hpp"
 #include "bc/log/level.hpp"
@@ -31,7 +32,7 @@ int main()
 
     engine::graphics::Renderer::CreateInfo rendererInfo
     {
-        .flags = engine::graphics::Renderer::Flag::VSYNC
+        .flags = engine::graphics::Renderer::Flag::VSYNC | engine::graphics::Renderer::Flag::WIREFRAME
     };
 
     engine::Engine::CreateInfo engineInfo
