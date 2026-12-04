@@ -15,7 +15,7 @@ namespace bc::engine::graphics
 
         explicit constexpr Transform() :
             position_{},
-            rotation_{},
+            rotation_{math::Quaternionf::identity()},
             scale_{math::Vector3f::one()}
         {
         }

@@ -10,7 +10,6 @@
 #include "bc/engine/graphics/transform.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/math/angle.hpp"
-#include "bc/math/axis.hpp"
 #include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
@@ -34,7 +33,7 @@ namespace bc::test
 
             // ---
 
-            camera_.transform().setPosition({0.0f, 0.0f, -3.0f});
+            camera_.transform().setPosition({0.0f, 0.0f, 3.0f});
 
             instance_ = engine::graphics::Instance
             {
@@ -54,22 +53,25 @@ namespace bc::test
 
         Void onUpdate(engine::Context& context, time::SteadyDuration deltaTime) override
         {
-            const Float32 deltaTimeValue{static_cast<Float32>(deltaTime.count()) / 1'000'000'000};
             const Float32 walkSpeed{5.0f};
-            const math::Vector3f walkVectorX{math::Vector3f::unit(math::axis::x) * walkSpeed * deltaTimeValue};
-            const math::Vector3f walkVectorZ{math::Vector3f::unit(math::axis::z) * walkSpeed * deltaTimeValue};
+
+            const Float32 deltaTimeValue{static_cast<Float32>(deltaTime.count()) / 1'000'000'000};
+            const math::Vector3f walkVectorX{camera_.right() * walkSpeed * deltaTimeValue};
+            const math::Vector3f walkVectorZ{camera_.forwards() * walkSpeed * deltaTimeValue};
             
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
+
+            camera_.update(context.input.mouseDelta());
 
             if(context.input.key(engine::platform::Input::Key::W) == engine::platform::Input::State::DOWN)
                 camera_.transform().setPosition(camera_.transform().position() + walkVectorZ);
             if(context.input.key(engine::platform::Input::Key::S) == engine::platform::Input::State::DOWN)
                 camera_.transform().setPosition(camera_.transform().position() - walkVectorZ);
             if(context.input.key(engine::platform::Input::Key::A) == engine::platform::Input::State::DOWN)
-                camera_.transform().setPosition(camera_.transform().position() + walkVectorX);
-            if(context.input.key(engine::platform::Input::Key::D) == engine::platform::Input::State::DOWN)
                 camera_.transform().setPosition(camera_.transform().position() - walkVectorX);
+            if(context.input.key(engine::platform::Input::Key::D) == engine::platform::Input::State::DOWN)
+                camera_.transform().setPosition(camera_.transform().position() + walkVectorX);
 
             if(frametimes_.size() < 1000)
                 frametimes_.push_back(time::toNanoseconds(deltaTime));

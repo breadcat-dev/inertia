@@ -35,4 +35,6 @@ Due to having a busy schedule, as well as school, engine development will *not* 
 
 ## Screenshots
 
-*There are no screenshots yet.*
+<p align="center">Render of an AK-47 (v0.0)
+<img src="assets/screenshot1.png">
+</p>

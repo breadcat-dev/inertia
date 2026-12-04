@@ -28,12 +28,12 @@ int main()
 
     engine::platform::Input::CreateInfo inputInfo
     {
-        .cursorMode = engine::platform::Input::CursorMode::NORMAL
+        .cursorMode = engine::platform::Input::CursorMode::DISABLED
     };
 
     engine::graphics::Renderer::CreateInfo rendererInfo
     {
-        .flags = engine::graphics::Renderer::Flag::VSYNC | engine::graphics::Renderer::Flag::WIREFRAME
+        .flags = engine::graphics::Renderer::Flag::VSYNC // | engine::graphics::Renderer::Flag::WIREFRAME
     };
 
     engine::Engine::CreateInfo engineInfo

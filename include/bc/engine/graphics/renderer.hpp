@@ -108,7 +108,7 @@ namespace bc::engine::graphics
         {
             Model& model{modelManager_.get(instance.modelHandle())};
             
-            math::Matrix4f viewMatrix{camera.transform().toMatrix4()};
+            math::Matrix4f viewMatrix{camera.toMatrix4()};
             math::Matrix4f perspectiveMatrix{math::Matrix4f::perspective(camera.fieldOfView(), aspectRatio_, camera.nearPlane(), camera.farPlane())};
 
             for(const Part& part : model.parts())
