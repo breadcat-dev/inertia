@@ -31,7 +31,9 @@ namespace bc::engine::graphics
             sensitivity_{0.001f},
             nearPlane_{0.01f},
             farPlane_{100.0f},
-            transform_{}
+            transform_{},
+            yaw_{},
+            pitch_{}
         {
         }
 
@@ -39,7 +41,9 @@ namespace bc::engine::graphics
             fieldOfView_{bc::move(info.fieldOfView)},
             nearPlane_{bc::move(info.nearPlane)},
             farPlane_{bc::move(info.farPlane)},
-            transform_{bc::move(info.transform)}
+            transform_{bc::move(info.transform)},
+            yaw_{},
+            pitch_{}
         {
         }
 

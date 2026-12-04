@@ -11,6 +11,8 @@
 #include "bc/game/player.hpp"
 #include "bc/log/logger.hpp"
 #include "bc/math/angle.hpp"
+#include "bc/math/quaternion.hpp"
+#include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
@@ -22,7 +24,20 @@ namespace bc::test
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
             camera_{},
-            player_{},
+            player_
+            {
+                game::Player::CreateInfo
+                {
+                    .transform{},
+                    .instance{},
+                    .camera{},
+                    .height{2.0f},
+                    .modelOffset{{}, math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{180}}), math::Vector3f::one()},
+                    .cameraOffset{},
+                    .walkSpeed{7.5f},
+                    .shiftSpeed{3.5f}
+                }
+            },
             instance_{},
             frametimes_{}
         {
