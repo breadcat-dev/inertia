@@ -1,29 +1,19 @@
 #pragma once
 
-#include "bc/core/exceptions.hpp"
+#include "bc/core/attributes.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/texture/image.hpp"
+#include "bc/math/vector.hpp"
 #include "stb/stb_image.h"
 
 namespace bc::engine::graphics
 {
-    class Texture
+    class Texture : public NonCopyable
     {
     public:
-        explicit Texture(StringView path)
+        explicit Texture(Image image)
         {
-            stbi_set_flip_vertically_on_load(true);
-
-            int width{};
-            int height{};
-            int colorChannels{};
-
-            stbi_uc* pixels{stbi_load(path.data(), &width, &height, &colorChannels, 4)};
-            if(!pixels)
-                throw RuntimeError("Failed to load texture: {}", stbi_failure_reason());
-
-            // ---
-
             glGenTextures(1, &handle_);
             glBindTexture(GL_TEXTURE_2D, handle_);
 
@@ -32,12 +22,12 @@ namespace bc::engine::graphics
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+            math::Vector2f size{image.size()};
+            Size width{static_cast<Size>(size.x)};
+            Size height{static_cast<Size>(size.y)};
+
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels().data());
             glGenerateMipmap(GL_TEXTURE_2D);
-
-            // ---
-
-            stbi_image_free(pixels);
         }
 
         ~Texture()

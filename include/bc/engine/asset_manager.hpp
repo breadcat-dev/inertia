@@ -18,6 +18,7 @@
 #include "bc/engine/graphics/model.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/texture/image.hpp"
 #include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/engine/graphics/vertex/vertex.hpp"
 #include "bc/experimental/color.hpp"
@@ -79,7 +80,7 @@ namespace bc::engine
 
                 const aiMaterial* material{scene->mMaterials[mesh->mMaterialIndex]};
 
-                experimental::Color diffuseColor{1.0f, 1.0f, 1.0f, 1.0f};
+                experimental::Color diffuseColor{};
                 aiColor3D diffuseColorSource{};
                 if(material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuseColorSource) == AI_SUCCESS)   
                 {
@@ -87,17 +88,21 @@ namespace bc::engine
                     diffuseColor.green = diffuseColorSource.g;
                     diffuseColor.blue = diffuseColorSource.b;
                 }
+                else
+                    diffuseColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
-                StringView diffuseTexture{};
+                graphics::Image diffuseTexture{};
                 aiString diffuseTextureSource{};
                 if(material->GetTexture(aiTextureType_DIFFUSE, 0, &diffuseTextureSource) == AI_SUCCESS)
-                    diffuseTexture = StringView{diffuseTextureSource.data, diffuseTextureSource.length};
+                    diffuseTexture = bc::move(graphics::Image{diffuseTextureSource.data});
+                else
+                    diffuseTexture = bc::move(graphics::Image{experimental::Color{1.0f, 1.0f, 1.0f, 1.0f}, {1.0f, 1.0f}});
 
                 graphics::Material::CreateInfo materialInfo
                 {
                     .shaderHandle{shaderHandle},
                     .diffuseColor{diffuseColor},
-                    .diffuseTexture{container::SlotMap<graphics::Texture>::Handle::invalid()} // renderer_.textureManager().emplace(diffuseTexture)
+                    .diffuseTexture{renderer_.textureManager().emplace(bc::move(diffuseTexture))}
                 };
 
                 parts.view()[i].setMaterialHandle(renderer_.materialManager().emplace(bc::move(materialInfo)));

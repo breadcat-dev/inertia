@@ -122,7 +122,7 @@ namespace bc::engine::graphics
             {
                 Mesh& mesh{meshManager_.get(part.meshHandle())};
                 Material& material{materialManager_.get(part.materialHandle())};
-                Texture* diffuseTexture{material.diffuseTextureHandle() == container::SlotMap<Texture>::Handle::invalid() ? nullptr : &textureManager_.get(material.diffuseTextureHandle())};
+                Texture& diffuseTexture{textureManager_.get(material.diffuseTextureHandle())};
                 Shader& shader{shaderManager_.get(material.shaderHandle())};
 
                 shader.bind();
@@ -135,8 +135,7 @@ namespace bc::engine::graphics
                 shader.set("uDiffuseColor", material.diffuseColor());
 
                 mesh.bind();
-                if(diffuseTexture)
-                    diffuseTexture->bind(0);
+                diffuseTexture.bind(0);
 
                 if(mesh.indexCount() == 0)
                     glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount());
