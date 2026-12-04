@@ -9,7 +9,7 @@ Pc 0.000000
 Pcr 0.030000
 aniso 0.000000
 anisor 0.000000
-map_Kd ../../textures/ak47/texture_diffuse.png
-map_Bump -bm 1.000000 ../../textures/ak47/texture_normal.png
-map_Pr ../../textures/ak47/texture_roughness.png
-map_Pm ../../textures/ak47/texture_metallic.png
+map_Kd assets/textures/ak47/texture_diffuse.png
+map_Bump -bm 1.000000 assets/textures/ak47/texture_normal.png
+map_Pr assets/textures/ak47/texture_roughness.png
+map_Pm assets/textures/ak47/texture_metallic.png

@@ -8,22 +8,44 @@
 
 namespace bc::engine::graphics
 {
-    struct Part
+    class Part
     {
-        container::SlotMap<Mesh>::Handle mesh;
-        container::SlotMap<Material>::Handle material;
-
+    public:
         explicit constexpr Part() :
-            mesh{container::SlotMap<Mesh>::Handle::invalid()},
-            material{container::SlotMap<Material>::Handle::invalid()}
+            meshHandle_{container::SlotMap<Mesh>::Handle::invalid()},
+            materialHandle_{container::SlotMap<Material>::Handle::invalid()}
         {
         }
 
         explicit constexpr Part(container::SlotMap<Mesh>::Handle mesh, container::SlotMap<Material>::Handle material) :
-            mesh{mesh},
-            material{material}
+            meshHandle_{mesh},
+            materialHandle_{material}
         {
         }
+
+        Void setMeshHandle(container::SlotMap<Mesh>::Handle meshHandle) noexcept
+        {
+            meshHandle_ = bc::move(meshHandle);
+        }
+
+        Void setMaterialHandle(container::SlotMap<Material>::Handle materialHandle) noexcept
+        {
+            materialHandle_ = bc::move(materialHandle);
+        }
+
+        container::SlotMap<Mesh>::Handle meshHandle() const noexcept
+        {
+            return meshHandle_;
+        }
+
+        container::SlotMap<Material>::Handle materialHandle() const noexcept
+        {
+            return materialHandle_;
+        }
+
+    private:
+        container::SlotMap<Mesh>::Handle meshHandle_;
+        container::SlotMap<Material>::Handle materialHandle_;
     };
 
     // ---

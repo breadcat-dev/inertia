@@ -7,6 +7,7 @@
 #include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/mesh.hpp"
 #include "bc/engine/graphics/model.hpp"
+#include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/math/matrix.hpp"
 #include "glad/glad.h"
 #include "bc/core/exceptions.hpp"
@@ -62,6 +63,12 @@ namespace bc::engine::graphics
             }
 
             [[nodiscard]]
+            container::SlotMap<Texture>& textureManager() noexcept
+            {
+                return renderer_.textureManager();
+            }
+
+            [[nodiscard]]
             container::SlotMap<Material>& materialManager() noexcept
             {
                 return renderer_.materialManager();
@@ -113,8 +120,9 @@ namespace bc::engine::graphics
 
             for(const Part& part : model.parts())
             {
-                Mesh& mesh{meshManager_.get(part.mesh)};
-                Material& material{materialManager_.get(part.material)};
+                Mesh& mesh{meshManager_.get(part.meshHandle())};
+                Material& material{materialManager_.get(part.materialHandle())};
+                Texture* diffuseTexture{material.diffuseTextureHandle() == container::SlotMap<Texture>::Handle::invalid() ? nullptr : &textureManager_.get(material.diffuseTextureHandle())};
                 Shader& shader{shaderManager_.get(material.shaderHandle())};
 
                 shader.bind();
@@ -124,9 +132,11 @@ namespace bc::engine::graphics
                 shader.set("uModelMatrix", modelMatrix);
                 shader.set("uViewMatrix", viewMatrix);
                 shader.set("uPerspectiveMatrix", perspectiveMatrix);
-                shader.set("uBaseColor", material.diffuse());
+                shader.set("uDiffuseColor", material.diffuseColor());
 
                 mesh.bind();
+                if(diffuseTexture)
+                    diffuseTexture->bind(0);
 
                 if(mesh.indexCount() == 0)
                     glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount());
@@ -164,6 +174,12 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
+        container::SlotMap<Texture>& textureManager() noexcept
+        {
+            return textureManager_;
+        }
+
+        [[nodiscard]]
         container::SlotMap<Mesh>& meshManager() noexcept
         {
             return meshManager_;
@@ -185,6 +201,7 @@ namespace bc::engine::graphics
         log::Logger logger_;
 
         container::SlotMap<Shader> shaderManager_;
+        container::SlotMap<Texture> textureManager_;
         container::SlotMap<Material> materialManager_;
         container::SlotMap<Mesh> meshManager_;
         container::SlotMap<Model> modelManager_;

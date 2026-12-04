@@ -2,6 +2,7 @@
 
 #include "bc/container/slot_map.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/experimental/color.hpp"
 
 namespace bc::engine::graphics
@@ -9,9 +10,21 @@ namespace bc::engine::graphics
     class Material
     {
     public:
-        explicit constexpr Material(container::SlotMap<Shader>::Handle shaderHandle, experimental::Color diffuse) noexcept :
-            shaderHandle_{shaderHandle},
-            diffuse_{diffuse}
+        struct CreateInfo
+        {
+            container::SlotMap<Shader>::Handle shaderHandle;
+
+            experimental::Color diffuseColor;
+
+            container::SlotMap<Texture>::Handle diffuseTexture;
+        };
+
+        // ---
+
+        explicit constexpr Material(const CreateInfo info) noexcept :
+            shaderHandle_{bc::move(info.shaderHandle)},
+            diffuseColor_{bc::move(info.diffuseColor)},
+            diffuseTexture_{bc::move(info.diffuseTexture)}
         {
         }
 
@@ -22,13 +35,22 @@ namespace bc::engine::graphics
         }
 
         [[nodiscard]]
-        experimental::Color diffuse() const noexcept
+        experimental::Color diffuseColor() const noexcept
         {
-            return diffuse_;
+            return diffuseColor_;
+        }
+
+        [[nodiscard]]
+        container::SlotMap<Texture>::Handle diffuseTextureHandle() const noexcept
+        {
+            return diffuseTexture_;
         }
 
     private:
         container::SlotMap<Shader>::Handle shaderHandle_;
-        experimental::Color diffuse_;
+
+        experimental::Color diffuseColor_;
+
+        container::SlotMap<Texture>::Handle diffuseTexture_;
     };
 }

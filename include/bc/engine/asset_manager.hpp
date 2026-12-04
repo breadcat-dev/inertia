@@ -14,9 +14,11 @@
 #include "bc/container/view.hpp"
 #include "bc/core/types.hpp"
 #include "bc/core/utility.hpp"
+#include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/model.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
+#include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/engine/graphics/vertex/vertex.hpp"
 #include "bc/experimental/color.hpp"
 
@@ -57,7 +59,9 @@ namespace bc::engine
                 for(Size j = 0; j < mesh->mNumVertices; ++j)
                 {
                     const aiVector3D& vertex{mesh->mVertices[j]};
-                    vertices.view()[j] = {{vertex.x, vertex.y, vertex.z}, {}};
+                    const aiVector3D& uv{mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][j] : aiVector3D{0.0f, 0.0f, 0.0f}};
+
+                    vertices.view()[j] = {{vertex.x, vertex.y, vertex.z}, {uv.x, uv.y}};
                 }
 
                 container::Buffer<UInt32> indices{mesh->mNumFaces * 3};
@@ -69,24 +73,34 @@ namespace bc::engine
                        indices.view()[j * 3 + k] = face.mIndices[k];
                 }
 
-                parts.view()[i].mesh = renderer_.meshManager().emplace(vertices.view(), indices.view());
+                parts.view()[i].setMeshHandle(renderer_.meshManager().emplace(vertices.view(), indices.view()));
                 
                 // ---
 
                 const aiMaterial* material{scene->mMaterials[mesh->mMaterialIndex]};
-                
-                experimental::Color diffuse{1.0f, 1.0f, 1.0f, 1.0f};
 
-                aiColor3D diffuseSource{};
-
-                if(material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuseSource) == AI_SUCCESS)   
+                experimental::Color diffuseColor{1.0f, 1.0f, 1.0f, 1.0f};
+                aiColor3D diffuseColorSource{};
+                if(material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuseColorSource) == AI_SUCCESS)   
                 {
-                    diffuse.red = diffuseSource.r;
-                    diffuse.green = diffuseSource.g;
-                    diffuse.blue = diffuseSource.b;
+                    diffuseColor.red = diffuseColorSource.r;
+                    diffuseColor.green = diffuseColorSource.g;
+                    diffuseColor.blue = diffuseColorSource.b;
                 }
 
-                parts.view()[i].material = renderer_.materialManager().emplace(shaderHandle, diffuse);
+                StringView diffuseTexture{};
+                aiString diffuseTextureSource{};
+                if(material->GetTexture(aiTextureType_DIFFUSE, 0, &diffuseTextureSource) == AI_SUCCESS)
+                    diffuseTexture = StringView{diffuseTextureSource.data, diffuseTextureSource.length};
+
+                graphics::Material::CreateInfo materialInfo
+                {
+                    .shaderHandle{shaderHandle},
+                    .diffuseColor{diffuseColor},
+                    .diffuseTexture{container::SlotMap<graphics::Texture>::Handle::invalid()} // renderer_.textureManager().emplace(diffuseTexture)
+                };
+
+                parts.view()[i].setMaterialHandle(renderer_.materialManager().emplace(bc::move(materialInfo)));
             }
 
             return renderer_.modelManager().emplace(bc::move(parts));

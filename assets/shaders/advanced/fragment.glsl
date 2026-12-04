@@ -1,10 +1,13 @@
 #version 460 core
 
-uniform vec4 uBaseColor;
+in vec2 vUV;
 
-out vec4 oColor;
+uniform vec4 uDiffuseColor;
+uniform sampler2D uDiffuseTexture;
+
+out vec4 fColor;
 
 void main()
 {
-    oColor = vec4(uBaseColor.x, uBaseColor.y, uBaseColor.z, uBaseColor.w);
+    fColor = texture(uDiffuseTexture, vUV) * vec4(uDiffuseColor.x, uDiffuseColor.y, uDiffuseColor.z, uDiffuseColor.w);
 } 
