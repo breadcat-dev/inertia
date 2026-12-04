@@ -14,8 +14,8 @@ namespace bc::engine::graphics
         container::SlotMap<Material>::Handle material;
 
         explicit constexpr Part() :
-            mesh{container::SlotMap<Mesh>::INVALID_HANDLE},
-            material{container::SlotMap<Material>::INVALID_HANDLE}
+            mesh{container::SlotMap<Mesh>::Handle::invalid()},
+            material{container::SlotMap<Material>::Handle::invalid()}
         {
         }
 

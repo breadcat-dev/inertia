@@ -36,8 +36,8 @@ namespace bc::game
             instance_{},
             camera_{},
             height_{},
-            modelOffset_{math::Vector3f::unit(math::axis::y) * 1.0f, math::Quaternionf::identity(), math::Vector3f::one()},
-            cameraOffset_{math::Vector3f::unit(math::axis::y) * 2.0f, math::Quaternionf::identity(), math::Vector3f::one()},
+            modelOffset_{math::Vector3f::unit(math::Axis::y) * 1.0f, math::Quaternionf::identity(), math::Vector3f::one()},
+            cameraOffset_{math::Vector3f::unit(math::Axis::y) * 2.0f, math::Quaternionf::identity(), math::Vector3f::one()},
             walkSpeed_{10.0f},
             shiftSpeed_{2.5f}
         {

@@ -11,7 +11,7 @@ namespace bc::engine::graphics
     {
     public:
         explicit constexpr Instance() noexcept :
-            modelHandle_{container::SlotMap<Model>::INVALID_HANDLE},
+            modelHandle_{container::SlotMap<Model>::Handle::invalid()},
             transform_{}
         {
         }

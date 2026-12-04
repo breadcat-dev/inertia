@@ -33,7 +33,7 @@ int main()
 
     engine::graphics::Renderer::CreateInfo rendererInfo
     {
-        .flags = engine::graphics::Renderer::Flag::VSYNC | engine::graphics::Renderer::Flag::WIREFRAME
+        .flags = engine::graphics::Renderer::Flag::VSYNC // | engine::graphics::Renderer::Flag::WIREFRAME
     };
 
     engine::Engine::CreateInfo engineInfo

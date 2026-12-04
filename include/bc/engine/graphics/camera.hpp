@@ -82,19 +82,19 @@ namespace bc::engine::graphics
         [[nodiscard]]
         math::Vector3f forwards() const noexcept
         {
-            return transform_.rotation() * -math::Vector3f::unit(math::axis::z);
+            return transform_.rotation() * -math::Vector3f::unit(math::Axis::z);
         }
 
         [[nodiscard]]
         math::Vector3f right() const noexcept
         {
-            return transform_.rotation() * math::Vector3f::unit(math::axis::x);
+            return transform_.rotation() * math::Vector3f::unit(math::Axis::x);
         }
 
         [[nodiscard]]
         math::Vector3f up() const noexcept
         {
-            return transform_.rotation() * math::Vector3f::unit(math::axis::y);
+            return transform_.rotation() * math::Vector3f::unit(math::Axis::y);
         }
 
         [[nodiscard]]

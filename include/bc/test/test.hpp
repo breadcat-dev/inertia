@@ -32,7 +32,7 @@ namespace bc::test
                     .instance{},
                     .camera{},
                     .height{2.0f},
-                    .modelOffset{{}, math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{180}}), math::Vector3f::one()},
+                    .modelOffset{{0.0f, -1.0f, 0.0f}, math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{180}}), math::Vector3f::one()},
                     .cameraOffset{},
                     .walkSpeed{7.5f},
                     .shiftSpeed{3.5f}
@@ -80,8 +80,10 @@ namespace bc::test
 
         Void onRender(engine::Context& context) override
         {
-            context.renderer.render(camera_, player_.instance());
-            context.renderer.render(camera_, instance_);
+            const engine::graphics::Camera& camera{player_.camera()};
+
+            context.renderer.render(camera, player_.instance());
+            context.renderer.render(camera, instance_);
         }
 
         Void onShutdown(engine::Context& context) override
