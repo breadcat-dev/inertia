@@ -82,7 +82,7 @@ namespace bc::test
         {
             const engine::graphics::Camera& camera{player_.camera()};
 
-            context.renderer.render(camera, player_.instance());
+            // context.renderer.render(camera, player_.instance());
             context.renderer.render(camera, instance_);
         }
 
