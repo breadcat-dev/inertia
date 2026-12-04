@@ -1,5 +1,6 @@
 #include <cstdlib>
 
+#include "bc/core/utility.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/engine/platform/window.hpp"
@@ -32,21 +33,21 @@ int main()
 
     engine::graphics::Renderer::CreateInfo rendererInfo
     {
-        .flags = engine::graphics::Renderer::Flag::VSYNC
+        .flags = engine::graphics::Renderer::Flag::VSYNC | engine::graphics::Renderer::Flag::WIREFRAME
     };
 
     engine::Engine::CreateInfo engineInfo
     {
-        .windowInfo = windowInfo,
-        .inputInfo = inputInfo,
-        .rendererInfo = rendererInfo,
+        .windowInfo = bc::move(windowInfo),
+        .inputInfo = bc::move(inputInfo),
+        .rendererInfo = bc::move(rendererInfo),
 
         .maxFramerate = 144
     };
 
     try
     {
-        engine::Engine engine{engineInfo};
+        engine::Engine engine{bc::move(engineInfo)};
         test::Test game{};
 
         engine.run(game);

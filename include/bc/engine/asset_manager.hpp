@@ -7,6 +7,7 @@
 #include <assimp/mesh.h>
 #include <assimp/types.h>
 #include <assimp/vector3.h>
+#include <filesystem>
 
 #include "bc/container/buffer.hpp"
 #include "bc/container/slot_map.hpp"
@@ -18,7 +19,6 @@
 #include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/graphics/vertex/vertex.hpp"
 #include "bc/experimental/color.hpp"
-#include "tinyobjloader/tiny_obj_loader.h"
 
 namespace bc::engine
 {
@@ -28,6 +28,14 @@ namespace bc::engine
         explicit constexpr AssetManager(graphics::Renderer& renderer) :
             renderer_{renderer}
         {
+        }
+
+        container::SlotMap<graphics::Shader>::Handle loadShader(StringView path)
+        {
+            engine::graphics::ShaderSource vertex{std::filesystem::path{path} / "vertex.glsl"};
+            engine::graphics::ShaderSource fragment{std::filesystem::path{path} / "fragment.glsl"};
+
+            return renderer_.shaderManager().emplace(vertex, fragment);
         }
 
         container::SlotMap<graphics::Model>::Handle loadModel(StringView path, container::SlotMap<graphics::Shader>::Handle shaderHandle)

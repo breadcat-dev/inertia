@@ -39,7 +39,7 @@ namespace bc::engine::platform
         }
 
         [[nodiscard]]
-        Window& createWindow(const Window::CreateInfo& info)
+        Window& createWindow(Window::CreateInfo info)
         {
             glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
             glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -79,7 +79,7 @@ namespace bc::engine::platform
         }
 
         [[nodiscard]]
-        Input& createInput(const Input::CreateInfo& info, Window& window)
+        Input& createInput(Input::CreateInfo info, Window& window)
         {
             container::Vector<memory::UniquePointer<Window>>::iterator iterator = std::find_if(windows_.begin(), windows_.end(), [&window](const memory::UniquePointer<Window>& pointer){return &window == pointer.get();});
             verify(iterator != windows_.end(), "Invalid window");

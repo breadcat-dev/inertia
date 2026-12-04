@@ -22,22 +22,22 @@ namespace bc::engine
     public:
         struct CreateInfo
         {
-            platform::Window::CreateInfo& windowInfo;
-            platform::Input::CreateInfo& inputInfo;
-            graphics::Renderer::CreateInfo& rendererInfo;
+            platform::Window::CreateInfo windowInfo;
+            platform::Input::CreateInfo inputInfo;
+            graphics::Renderer::CreateInfo rendererInfo;
 
             Size maxFramerate;
         };
 
         // ---
 
-        explicit Engine(const CreateInfo& info) :
+        explicit Engine(CreateInfo info) :
             targetFrametime_{},
             logger_{log::Logger::console("Engine")},
             platform_{},
-            window_{platform_.createWindow(info.windowInfo)},
-            input_{platform_.createInput(info.inputInfo, window_)},
-            renderer_{info.rendererInfo},
+            window_{platform_.createWindow(bc::move(info.windowInfo))},
+            input_{platform_.createInput(bc::move(info.inputInfo), window_)},
+            renderer_{bc::move(info.rendererInfo)},
             assetManager_{renderer_},
             context_{window_.context(), input_.context(), renderer_.context(), assetManager_}    
         {

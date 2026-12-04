@@ -1,15 +1,17 @@
 #pragma once
 
-#include "bc/engine/graphics/material.hpp"
-#include "bc/container/slot_map.hpp"
+#include "bc/engine/graphics/camera.hpp"
+#include "bc/engine/graphics/instance.hpp"
 #include "bc/container/vector.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
 #include "bc/engine/graphics/renderer.hpp"
-#include "bc/engine/graphics/shader/shader.hpp"
-#include "bc/engine/graphics/shader/shader_source.hpp"
 #include "bc/engine/platform/input.hpp"
+#include "bc/engine/graphics/transform.hpp"
 #include "bc/log/logger.hpp"
+#include "bc/math/angle.hpp"
+#include "bc/math/axis.hpp"
+#include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
 #include "bc/time/utility.hpp"
 
@@ -20,8 +22,9 @@ namespace bc::test
     public:
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
-            modelHandle_{container::SlotMap<engine::graphics::Model>::INVALID_HANDLE},
-            materialHandle_{container::SlotMap<engine::graphics::Material>::INVALID_HANDLE}
+            camera_{},
+            instance_{},
+            frametimes_{}
         {
         }
 
@@ -31,13 +34,18 @@ namespace bc::test
 
             // ---
 
-            engine::graphics::ShaderSource vertex{"assets/shaders/basic/vertex.glsl"};
-            engine::graphics::ShaderSource fragment{"assets/shaders/basic/fragment.glsl"};
-            container::SlotMap<engine::graphics::Shader>::Handle shaderHandle{context.renderer.shaderManager().emplace(vertex, fragment)};
+            camera_.transform().setPosition({0.0f, 0.0f, -3.0f});
 
-            // ---
-
-            modelHandle_ = context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", shaderHandle);
+            instance_ = engine::graphics::Instance
+            {
+                context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
+                engine::graphics::Transform
+                {
+                    {0.0f, 0.0f, 0.0f},
+                    math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
+                    {1.0f, 1.0f, 1.0f}
+                }
+            };
 
             // ---
 
@@ -46,8 +54,22 @@ namespace bc::test
 
         Void onUpdate(engine::Context& context, time::SteadyDuration deltaTime) override
         {
+            const Float32 deltaTimeValue{static_cast<Float32>(deltaTime.count()) / 1'000'000'000};
+            const Float32 walkSpeed{5.0f};
+            const math::Vector3f walkVectorX{math::Vector3f::unit(math::axis::x) * walkSpeed * deltaTimeValue};
+            const math::Vector3f walkVectorZ{math::Vector3f::unit(math::axis::z) * walkSpeed * deltaTimeValue};
+            
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
+
+            if(context.input.key(engine::platform::Input::Key::W) == engine::platform::Input::State::DOWN)
+                camera_.transform().setPosition(camera_.transform().position() + walkVectorZ);
+            if(context.input.key(engine::platform::Input::Key::S) == engine::platform::Input::State::DOWN)
+                camera_.transform().setPosition(camera_.transform().position() - walkVectorZ);
+            if(context.input.key(engine::platform::Input::Key::A) == engine::platform::Input::State::DOWN)
+                camera_.transform().setPosition(camera_.transform().position() + walkVectorX);
+            if(context.input.key(engine::platform::Input::Key::D) == engine::platform::Input::State::DOWN)
+                camera_.transform().setPosition(camera_.transform().position() - walkVectorX);
 
             if(frametimes_.size() < 1000)
                 frametimes_.push_back(time::toNanoseconds(deltaTime));
@@ -55,7 +77,7 @@ namespace bc::test
 
         Void onRender(engine::Context& context) override
         {
-            context.renderer.render(modelHandle_);
+            context.renderer.render(camera_, instance_);
         }
 
         Void onShutdown(engine::Context& context) override
@@ -72,9 +94,9 @@ namespace bc::test
     private:
         log::Logger logger_;
 
-        container::Vector<time::Nanoseconds> frametimes_;
+        engine::graphics::Camera camera_;
+        engine::graphics::Instance instance_;
 
-        container::SlotMap<engine::graphics::Model>::Handle modelHandle_;
-        container::SlotMap<engine::graphics::Material>::Handle materialHandle_;
+        container::Vector<time::Nanoseconds> frametimes_;
     };
 }

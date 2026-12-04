@@ -2,9 +2,12 @@
 
 #include <GLFW/glfw3.h>
 
+#include "bc/engine/graphics/camera.hpp"
+#include "bc/engine/graphics/instance.hpp"
 #include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/mesh.hpp"
 #include "bc/engine/graphics/model.hpp"
+#include "bc/math/matrix.hpp"
 #include "glad/glad.h"
 #include "bc/core/exceptions.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
@@ -42,9 +45,9 @@ namespace bc::engine::graphics
             {
             }
 
-            Void render(const container::SlotMap<Model>::Handle& modelHandle)
+            Void render(const Camera& camera, const Instance& instance)
             {
-                renderer_.render(modelHandle);
+                renderer_.render(camera, instance);
             }
 
             Void setClearColor(const experimental::Color& color)
@@ -84,9 +87,13 @@ namespace bc::engine::graphics
 
         // ---
 
-        explicit constexpr Renderer(const CreateInfo& info) :
+        explicit constexpr Renderer(CreateInfo info) :
             logger_{log::Logger::console("Renderer")},
-            shaderManager_{}
+            shaderManager_{},
+            materialManager_{},
+            meshManager_{},
+            modelManager_{},
+            aspectRatio_{1.0f}
         {
             if(!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
                 throw RuntimeError("Failed to initialize GLAD");
@@ -97,10 +104,13 @@ namespace bc::engine::graphics
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
         }
 
-        Void render(const container::SlotMap<Model>::Handle& modelHandle)
+        Void render(const Camera& camera, const Instance& instance)
         {
-            Model& model{modelManager_.get(modelHandle)};
+            Model& model{modelManager_.get(instance.modelHandle())};
             
+            math::Matrix4f viewMatrix{camera.transform().toMatrix4()};
+            math::Matrix4f perspectiveMatrix{math::Matrix4f::perspective(camera.fieldOfView(), aspectRatio_, camera.nearPlane(), camera.farPlane())};
+
             for(const Part& part : model.parts())
             {
                 Mesh& mesh{meshManager_.get(part.mesh)};
@@ -109,6 +119,11 @@ namespace bc::engine::graphics
 
                 shader.bind();
 
+                math::Matrix4f modelMatrix{instance.transform().toMatrix4()};
+
+                shader.set("uModelMatrix", modelMatrix);
+                shader.set("uViewMatrix", viewMatrix);
+                shader.set("uPerspectiveMatrix", perspectiveMatrix);
                 shader.set("uBaseColor", material.diffuse());
 
                 mesh.bind();
@@ -123,6 +138,7 @@ namespace bc::engine::graphics
         Void setViewportSize(const math::Vector2f& framebufferSize)
         {
             glViewport(0, 0, static_cast<int>(framebufferSize.x), static_cast<int>(framebufferSize.y));
+            aspectRatio_ = framebufferSize.x / framebufferSize.y;
         }
 
         Void setClearColor(const experimental::Color& color)
@@ -172,6 +188,8 @@ namespace bc::engine::graphics
         container::SlotMap<Material> materialManager_;
         container::SlotMap<Mesh> meshManager_;
         container::SlotMap<Model> modelManager_;
+
+        Float32 aspectRatio_;
     };
 
     [[nodiscard]]
