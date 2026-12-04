@@ -25,6 +25,8 @@ namespace bc::test
     public:
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
+            rotate_{},
+            ak_{container::SlotMap<engine::graphics::Instance>::Handle::invalid()},
             player_
             {
                 game::Player::CreateInfo
@@ -50,21 +52,18 @@ namespace bc::test
 
             // ---
 
-            container::SlotMap<engine::graphics::Instance>::Handle ak
-            {
-                scene_.emplace
-                (
-                    context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
-                    engine::graphics::Transform
-                    {
-                        {0.0f, 0.0f, -2.0f},
-                        math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
-                        {1.0f, 1.0f, 1.0f}
-                    }
-                )
-            };
+            ak_ = scene_.emplace
+            (
+                context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
+                engine::graphics::Transform
+                {
+                    {0.0f, 0.0f, -2.0f},
+                    math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
+                    {1.0f, 1.0f, 1.0f}
+                }
+            );
 
-            player_.instance().setModelHandle(scene_.get(ak).modelHandle());
+            player_.instance().setModelHandle(scene_.get(ak_).modelHandle());
 
             // scene_.setCamera(camera_);
 
@@ -77,6 +76,9 @@ namespace bc::test
         {
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
+
+            rotate_ += 1 * static_cast<Float32>(deltaTime.count()) / 1'000'000'000;
+            scene_.get(ak_).transform().setRotation(math::Quaternionf::rotationY(math::Radiansf{rotate_}));
 
             player_.update(context.input, deltaTime);
 
@@ -103,6 +105,9 @@ namespace bc::test
 
     private:
         log::Logger logger_;
+
+        Float32 rotate_;
+        container::SlotMap<engine::graphics::Instance>::Handle ak_;
 
         game::Player player_;
         engine::graphics::Camera camera_;
