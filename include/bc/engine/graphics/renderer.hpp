@@ -7,6 +7,7 @@
 #include "bc/engine/graphics/material.hpp"
 #include "bc/engine/graphics/mesh.hpp"
 #include "bc/engine/graphics/model.hpp"
+#include "bc/engine/graphics/scene.hpp"
 #include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/math/matrix.hpp"
 #include "glad/glad.h"
@@ -44,6 +45,11 @@ namespace bc::engine::graphics
             explicit constexpr Context(Renderer& renderer) :
                 renderer_{renderer}
             {
+            }
+
+            Void render(Scene& scene)
+            {
+                renderer_.render(scene);
             }
 
             Void render(const Camera& camera, const Instance& instance)
@@ -109,6 +115,15 @@ namespace bc::engine::graphics
 
             glfwSwapInterval(binary::testFlag(info.flags, Flag::VSYNC) ? GLFW_TRUE : GLFW_FALSE);
             glPolygonMode(GL_FRONT_AND_BACK, binary::testFlag(info.flags, Flag::WIREFRAME) ? GL_LINE : GL_FILL);
+        }
+
+        Void render(Scene& scene)
+        {
+            container::SlotMap<Instance>& instances{scene.instances()};
+
+            for(Size i = 0; i < instances.size(); i++)
+                if(instances.exists(i))
+                    render(scene.camera(), instances[i]);
         }
 
         Void render(const Camera& camera, const Instance& instance)

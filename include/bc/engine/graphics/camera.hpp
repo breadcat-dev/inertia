@@ -39,6 +39,7 @@ namespace bc::engine::graphics
 
         explicit constexpr Camera(CreateInfo info) noexcept :
             fieldOfView_{bc::move(info.fieldOfView)},
+            sensitivity_{bc::move(info.sensitivity)},
             nearPlane_{bc::move(info.nearPlane)},
             farPlane_{bc::move(info.farPlane)},
             transform_{bc::move(info.transform)},

@@ -1,11 +1,13 @@
 #pragma once
 
+#include "bc/container/slot_map.hpp"
 #include "bc/engine/graphics/camera.hpp"
 #include "bc/engine/graphics/instance.hpp"
 #include "bc/container/vector.hpp"
 #include "bc/core/types.hpp"
 #include "bc/engine/application.hpp"
 #include "bc/engine/graphics/renderer.hpp"
+#include "bc/engine/graphics/scene.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/engine/graphics/transform.hpp"
 #include "bc/game/player.hpp"
@@ -23,7 +25,6 @@ namespace bc::test
     public:
         explicit constexpr Test() :
             logger_{log::Logger::console("Test")},
-            camera_{},
             player_
             {
                 game::Player::CreateInfo
@@ -38,8 +39,8 @@ namespace bc::test
                     .shiftSpeed{3.5f}
                 }
             },
-            instance_{},
-            frametimes_{}
+            camera_{},
+            scene_{player_.camera()}
         {
         }
 
@@ -49,18 +50,23 @@ namespace bc::test
 
             // ---
 
-            instance_ = engine::graphics::Instance
+            container::SlotMap<engine::graphics::Instance>::Handle ak
             {
-                context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
-                engine::graphics::Transform
-                {
-                    {0.0f, 0.0f, -2.0f},
-                    math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
-                    {1.0f, 1.0f, 1.0f}
-                }
+                scene_.emplace
+                (
+                    context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
+                    engine::graphics::Transform
+                    {
+                        {0.0f, 0.0f, -2.0f},
+                        math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
+                        {1.0f, 1.0f, 1.0f}
+                    }
+                )
             };
 
-            player_.instance().setModelHandle(instance_.modelHandle());
+            player_.instance().setModelHandle(scene_.get(ak).modelHandle());
+
+            // scene_.setCamera(camera_);
 
             // ---
 
@@ -80,10 +86,8 @@ namespace bc::test
 
         Void onRender(engine::Context& context) override
         {
-            const engine::graphics::Camera& camera{player_.camera()};
-
-            // context.renderer.render(camera, player_.instance());
-            context.renderer.render(camera, instance_);
+            context.renderer.render(scene_.camera(), player_.instance());
+            context.renderer.render(scene_);
         }
 
         Void onShutdown(engine::Context& context) override
@@ -100,9 +104,9 @@ namespace bc::test
     private:
         log::Logger logger_;
 
-        engine::graphics::Camera camera_;
         game::Player player_;
-        engine::graphics::Instance instance_;
+        engine::graphics::Camera camera_;
+        engine::graphics::Scene scene_;
 
         container::Vector<time::Nanoseconds> frametimes_;
     };

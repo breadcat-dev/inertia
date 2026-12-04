@@ -9,6 +9,7 @@
 #include "bc/math/quaternion.hpp"
 #include "bc/math/vector.hpp"
 #include "bc/time/types.hpp"
+#include <print>
 
 namespace bc::game
 {
@@ -74,6 +75,8 @@ namespace bc::game
             if(input.key(engine::platform::Input::Key::D) == engine::platform::Input::State::DOWN)
                 transform_.setPosition(transform_.position() + camera_.right() * speed * deltaTimeValue);
         
+            std::println("pos: {}, {}, {}", transform_.position().x, transform_.position().y, transform_.position().z);
+
             updateTransforms();
         }   
 
