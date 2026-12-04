@@ -36,10 +36,10 @@ namespace bc::engine::graphics
         }
 
         explicit constexpr Camera(CreateInfo info) noexcept :
-            fieldOfView_{info.fieldOfView},
-            nearPlane_{info.nearPlane},
-            farPlane_{info.farPlane},
-            transform_{info.transform}
+            fieldOfView_{bc::move(info.fieldOfView)},
+            nearPlane_{bc::move(info.nearPlane)},
+            farPlane_{bc::move(info.farPlane)},
+            transform_{bc::move(info.transform)}
         {
         }
 
@@ -91,6 +91,18 @@ namespace bc::engine::graphics
         math::Vector3f up() const noexcept
         {
             return transform_.rotation() * math::Vector3f::unit(math::axis::y);
+        }
+
+        [[nodiscard]]
+        Float32 yaw() const noexcept
+        {
+            return yaw_;
+        }
+
+        [[nodiscard]]
+        Float32 pitch() const noexcept
+        {
+            return pitch_;
         }
 
     private:

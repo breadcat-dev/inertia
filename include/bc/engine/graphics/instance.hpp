@@ -10,10 +10,6 @@ namespace bc::engine::graphics
     class Instance
     {
     public:
-        friend class Renderer;
-
-        // ---
-
         explicit constexpr Instance() noexcept :
             modelHandle_{container::SlotMap<Model>::INVALID_HANDLE},
             transform_{}
@@ -32,6 +28,11 @@ namespace bc::engine::graphics
         {
         }
 
+        Void setModelHandle(const container::SlotMap<Model>::Handle modelHandle) noexcept 
+        {
+            modelHandle_ = bc::move(modelHandle);
+        }
+
         [[nodiscard]]
         Transform& transform() noexcept
         {
@@ -42,17 +43,15 @@ namespace bc::engine::graphics
         const Transform& transform() const noexcept
         {
             return transform_;
-        }      
-
-    private:
+        }     
+        
         [[nodiscard]]
         container::SlotMap<Model>::Handle modelHandle() const noexcept
         {
             return modelHandle_;
         }
 
-        // ---
-
+    private:
         container::SlotMap<Model>::Handle modelHandle_;
         Transform transform_;
     };
