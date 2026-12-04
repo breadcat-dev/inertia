@@ -3,3 +3,4 @@ docs/
 .cache/
 build.sh
 run.sh
+build_library.sh
