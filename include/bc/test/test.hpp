@@ -27,6 +27,7 @@ namespace bc::test
             logger_{log::Logger::console("Test")},
             rotate_{},
             ak_{container::SlotMap<engine::graphics::Instance>::Handle::invalid()},
+            playerCamera_{true},
             player_
             {
                 game::Player::CreateInfo
@@ -65,8 +66,6 @@ namespace bc::test
 
             player_.instance().setModelHandle(scene_.get(ak_).modelHandle());
 
-            // scene_.setCamera(camera_);
-
             // ---
 
             context.window.show();
@@ -76,6 +75,20 @@ namespace bc::test
         {
             if(context.input.key(engine::platform::Input::Key::ESCAPE) == engine::platform::Input::State::DOWN)
                 context.window.requestClose();
+
+            if(context.input.key(engine::platform::Input::Key::TAB) == engine::platform::Input::State::PRESSED)
+            {
+                if(playerCamera_)
+                {
+                    scene_.setCamera(camera_);
+                    playerCamera_ = false;
+                }
+                else
+                {
+                    scene_.setCamera(player_.camera());
+                    playerCamera_ = true;
+                }
+            }
 
             rotate_ += 1 * static_cast<Float32>(deltaTime.count()) / 1'000'000'000;
             scene_.get(ak_).transform().setRotation(math::Quaternionf::rotationY(math::Radiansf{rotate_}));
@@ -109,6 +122,7 @@ namespace bc::test
         Float32 rotate_;
         container::SlotMap<engine::graphics::Instance>::Handle ak_;
 
+        Boolean playerCamera_;
         game::Player player_;
         engine::graphics::Camera camera_;
         engine::graphics::Scene scene_;
