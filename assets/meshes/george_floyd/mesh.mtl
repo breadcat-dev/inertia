@@ -1,0 +1,216 @@
+newmtl material0000
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0000_UfeNWFMT_map_Kd.jpg
+newmtl material0001
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0001_UfeNWFMT_map_Kd.jpg
+newmtl material0002
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0002_UfeNWFMT_map_Kd.jpg
+newmtl material0003
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0003_UfeNWFMT_map_Kd.jpg
+newmtl material0004
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0004_UfeNWFMT_map_Kd.jpg
+newmtl material0005
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0005_UfeNWFMT_map_Kd.jpg
+newmtl material0006
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0006_UfeNWFMT_map_Kd.jpg
+newmtl material0007
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0007_UfeNWFMT_map_Kd.jpg
+newmtl material0008
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0008_UfeNWFMT_map_Kd.jpg
+newmtl material0009
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0009_UfeNWFMT_map_Kd.jpg
+newmtl material0010
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0010_UfeNWFMT_map_Kd.jpg
+newmtl material0011
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0011_UfeNWFMT_map_Kd.jpg
+newmtl material0012
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0012_UfeNWFMT_map_Kd.jpg
+newmtl material0013
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0013_UfeNWFMT_map_Kd.jpg
+newmtl material0014
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0014_UfeNWFMT_map_Kd.jpg
+newmtl material0015
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0015_UfeNWFMT_map_Kd.jpg
+newmtl material0016
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0016_UfeNWFMT_map_Kd.jpg
+newmtl material0017
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0017_UfeNWFMT_map_Kd.jpg
+newmtl material0018
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0018_UfeNWFMT_map_Kd.jpg
+newmtl material0019
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0019_UfeNWFMT_map_Kd.jpg
+newmtl material0020
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0020_UfeNWFMT_map_Kd.jpg
+newmtl material0021
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0021_UfeNWFMT_map_Kd.jpg
+newmtl material0022
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0022_UfeNWFMT_map_Kd.jpg
+newmtl material0023
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0023_UfeNWFMT_map_Kd.jpg
+newmtl material0024
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0024_UfeNWFMT_map_Kd.jpg
+newmtl material0025
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0025_UfeNWFMT_map_Kd.jpg
+newmtl material0026
+Ka 0.000000 0.000000 0.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Tr 0.000000
+illum 1
+Ns 1.000000
+map_Kd assets/textures/george_floyd/textured_material0026_UfeNWFMT_map_Kd.jpg

@@ -8,5 +8,6 @@ namespace bc::engine::graphics
     {
         math::Vector3f position;
         math::Vector2f uv;
+        math::Vector3f normal;
     };
 }

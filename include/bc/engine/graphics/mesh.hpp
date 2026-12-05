@@ -1,10 +1,11 @@
 #pragma once
 
+#include <optional>
+
 #include "bc/engine/graphics/buffer/index_buffer.hpp"
 #include "bc/engine/graphics/buffer/vertex_buffer.hpp"
 #include "bc/engine/graphics/vertex/vertex_array.hpp"
 #include "bc/engine/graphics/vertex/vertex_layout.hpp"
-#include <optional>
 
 namespace bc::engine::graphics
 {

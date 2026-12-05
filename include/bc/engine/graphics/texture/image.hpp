@@ -1,5 +1,6 @@
 #pragma once
 
+#include <print>
 #include <utility>
 
 #include "bc/container/buffer.hpp"
@@ -25,6 +26,8 @@ namespace bc::engine::graphics
 
         explicit Image(StringView path)
         {
+            std::println("{}", path);
+
             stbi_set_flip_vertically_on_load(true);
 
             int width{};

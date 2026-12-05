@@ -147,7 +147,15 @@ namespace bc::engine::graphics
                 shader.set("uModelMatrix", modelMatrix);
                 shader.set("uViewMatrix", viewMatrix);
                 shader.set("uPerspectiveMatrix", perspectiveMatrix);
+                
                 shader.set("uDiffuseColor", material.diffuseColor());
+                shader.set("uAmbientColor", experimental::Color{1.0f, 0.5f, 0.5f, 1.0f});
+                shader.set("uAmbientStrength", 0.1f);
+                shader.set("uLightPosition", math::Vector3f{0.0f, 0.0f, 0.0f});
+                shader.set("uLightColor", experimental::Color{0.9f, 0.7f, 0.5f, 1.0f});
+                shader.set("uSpecularStrength", 0.5f);
+                shader.set("uShininess", 32.0f);
+                shader.set("uCameraPosition", camera.transform().position());
 
                 mesh.bind();
                 diffuseTexture.bind(0);

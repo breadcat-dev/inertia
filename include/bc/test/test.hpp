@@ -8,6 +8,7 @@
 #include "bc/engine/application.hpp"
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/scene.hpp"
+#include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/platform/input.hpp"
 #include "bc/engine/graphics/transform.hpp"
 #include "bc/game/player.hpp"
@@ -53,14 +54,27 @@ namespace bc::test
 
             // ---
 
+            container::SlotMap<engine::graphics::Shader>::Handle shaderHandle{context.assetManager.loadShader("assets/shaders/advanced")};
+
             ak_ = scene_.emplace
             (
-                context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", context.assetManager.loadShader("assets/shaders/advanced")),
+                context.assetManager.loadModel("assets/meshes/ak47/mesh.obj", shaderHandle),
                 engine::graphics::Transform
                 {
                     {0.0f, 0.0f, -2.0f},
-                    math::Quaternionf::rotationY(math::Radiansf{math::Degreesf{90}}),
-                    {1.0f, 1.0f, 1.0f}
+                    math::Quaternionf::identity(),
+                    math::Vector3f::one()
+                }
+            );
+
+            scene_.emplace
+            (
+                context.assetManager.loadModel("assets/meshes/george_floyd/mesh.obj", shaderHandle),
+                engine::graphics::Transform
+                {
+                    {1.0f, 0.0f, -1.5f},
+                    math::Quaternionf::identity(),
+                    math::Vector3f::one()
                 }
             );
 

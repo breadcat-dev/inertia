@@ -57,3 +57,14 @@ namespace bc::engine::graphics
         container::SlotMap<Instance> instances_;
     };
 }
+
+/*
+LIGHTING MANAGER
+
+---
+
+ambient light
+ambient strength
+
+
+*/

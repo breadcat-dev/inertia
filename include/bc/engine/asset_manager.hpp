@@ -19,7 +19,6 @@
 #include "bc/engine/graphics/renderer.hpp"
 #include "bc/engine/graphics/shader/shader.hpp"
 #include "bc/engine/graphics/texture/image.hpp"
-#include "bc/engine/graphics/texture/texture.hpp"
 #include "bc/engine/graphics/vertex/vertex.hpp"
 #include "bc/experimental/color.hpp"
 
@@ -60,9 +59,10 @@ namespace bc::engine
                 for(Size j = 0; j < mesh->mNumVertices; ++j)
                 {
                     const aiVector3D& vertex{mesh->mVertices[j]};
-                    const aiVector3D& uv{mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][j] : aiVector3D{0.0f, 0.0f, 0.0f}};
+                    const aiVector3D& uv{mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][j] : aiVector3D{}};
+                    const aiVector3d& normal{mesh->HasNormals() ? mesh->mNormals[j] : aiVector3D{}};
 
-                    vertices.view()[j] = {{vertex.x, vertex.y, vertex.z}, {uv.x, uv.y}};
+                    vertices.view()[j] = {{vertex.x, vertex.y, vertex.z}, {uv.x, uv.y}, {static_cast<Float32>(normal.x), static_cast<Float32>(normal.y), static_cast<Float32>(normal.z)}};
                 }
 
                 container::Buffer<UInt32> indices{mesh->mNumFaces * 3};

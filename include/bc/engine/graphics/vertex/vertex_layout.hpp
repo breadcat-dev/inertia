@@ -33,6 +33,14 @@ namespace bc::engine::graphics
                         .type = VertexAttribute::Type::Float32,
                         .normalized = false,
                         .offset = offsetof(Vertex, uv)
+                    },
+                    VertexAttribute
+                    {
+                        .index = 2,
+                        .size = 3,
+                        .type = VertexAttribute::Type::Float32,
+                        .normalized = false,
+                        .offset = offsetof(Vertex, normal)
                     }
                 },
 
